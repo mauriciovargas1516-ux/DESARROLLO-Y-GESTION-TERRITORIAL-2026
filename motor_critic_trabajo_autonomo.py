@@ -751,8 +751,11 @@ def compilar_super_planilla_critic_excel(
     _autoajustar(ws2)
 
     # =========================================================================
-    # HOJA 3: para_r (Tabla limpia de dimensiones 2017 para RStudio)
+    # HOJA 3: para_r (Valores directos de dimensiones 2017 para lectura inmediata en RStudio)
     # =========================================================================
+    dim17_df = calc["dim17"]
+    dim24_df = calc["dim24"]
+
     ws3 = wb.create_sheet("para_r")
     ws3.cell(row=1, column=1, value="regiones").fill = fill_hdr
     ws3.cell(row=1, column=1).font = f_hdr
@@ -764,13 +767,11 @@ def compilar_super_planilla_critic_excel(
         ch.border = borde
     for i in range(n_t):
         rr_r = 2 + i
-        rr_n = r_n_ini + i
-        c_reg = ws3.cell(row=rr_r, column=1, value=f"='Normalizado 2017'!A{rr_n}")
+        c_reg = ws3.cell(row=rr_r, column=1, value=str(territorios[i]))
         c_reg.font = f_cell
         c_reg.border = borde
         for k, d_nom in enumerate(dims_order):
-            d_let = dim_col_letters[d_nom]
-            cd = ws3.cell(row=rr_r, column=2 + k, value=f"='Normalizado 2017'!{d_let}{rr_n}")
+            cd = ws3.cell(row=rr_r, column=2 + k, value=float(dim17_df.iloc[i][d_nom]))
             cd.font = f_cell
             cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
@@ -883,7 +884,7 @@ def compilar_super_planilla_critic_excel(
     _autoajustar(ws5)
 
     # =========================================================================
-    # HOJA 6: para_r_2024
+    # HOJA 6: para_r_2024 (Valores directos de dimensiones 2024 para lectura inmediata en RStudio)
     # =========================================================================
     ws6 = wb.create_sheet("para_r_2024")
     ws6.cell(row=1, column=1, value="regiones").fill = fill_hdr
@@ -896,13 +897,11 @@ def compilar_super_planilla_critic_excel(
         ch.border = borde
     for i in range(n_t):
         rr_r = 2 + i
-        rr_n = r_n_ini + i
-        c_reg = ws6.cell(row=rr_r, column=1, value=f"='Normalizado 2024'!A{rr_n}")
+        c_reg = ws6.cell(row=rr_r, column=1, value=str(territorios[i]))
         c_reg.font = f_cell
         c_reg.border = borde
         for k, d_nom in enumerate(dims_order):
-            d_let = dim_col_letters[d_nom]
-            cd = ws6.cell(row=rr_r, column=2 + k, value=f"='Normalizado 2024'!{d_let}{rr_n}")
+            cd = ws6.cell(row=rr_r, column=2 + k, value=float(dim24_df.iloc[i][d_nom]))
             cd.font = f_cell
             cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
@@ -934,7 +933,9 @@ def compilar_super_planilla_critic_excel(
 
     r_corr_ini = r_corr_hdr + 1
     r_corr_fin = r_corr_ini + n_d - 1
-    r_pr_fin = 1 + n_t
+    r_n_fin = r_n_ini + n_t - 1
+    col_d_ini_n = get_column_letter(dim_col_start)
+    col_d_fin_n = get_column_letter(dim_col_start + n_d - 1)
 
     for i_d, d_row in enumerate(dims_order):
         rr = r_corr_ini + i_d
@@ -942,13 +943,13 @@ def compilar_super_planilla_critic_excel(
         cr_l.font = f_bold
         cr_l.fill = fill_soft
         cr_l.border = borde
-        col_i_pr = get_column_letter(2 + i_d)
+        col_i_n = get_column_letter(dim_col_start + i_d)
         for j_d in range(n_d):
-            col_j_pr = get_column_letter(2 + j_d)
+            col_j_n = get_column_letter(dim_col_start + j_d)
             cc = ws7.cell(
                 row=rr,
                 column=2 + j_d,
-                value=f"=CORREL('para_r'!${col_i_pr}$2:${col_i_pr}${r_pr_fin},'para_r'!${col_j_pr}$2:${col_j_pr}${r_pr_fin})",
+                value=f"=CORREL('Normalizado 2017'!${col_i_n}${r_n_ini}:${col_i_n}${r_n_fin},'Normalizado 2017'!${col_j_n}${r_n_ini}:${col_j_n}${r_n_fin})",
             )
             cc.font = f_cell
             cc.number_format = "0.000"
@@ -998,7 +999,8 @@ def compilar_super_planilla_critic_excel(
 
     for k in range(n_d):
         col_l = get_column_letter(2 + k)
-        c1 = ws7.cell(row=r_sd, column=2 + k, value=f"=STDEV('para_r'!{col_l}$2:{col_l}${r_pr_fin})")
+        col_k_n = get_column_letter(dim_col_start + k)
+        c1 = ws7.cell(row=r_sd, column=2 + k, value=f"=STDEV('Normalizado 2017'!{col_k_n}${r_n_ini}:{col_k_n}${r_n_fin})")
         c2 = ws7.cell(row=r_1mr, column=2 + k, value=f"={n_d}-SUM({col_l}${r_corr_ini}:{col_l}${r_corr_fin})")
         c3 = ws7.cell(row=r_cj, column=2 + k, value=f"={col_l}{r_sd}*{col_l}{r_1mr}")
         c4 = ws7.cell(row=r_w_cr, column=2 + k, value=f"={col_l}{r_cj}/SUM($B${r_cj}:${col_fin_d}${r_cj})")
@@ -1056,22 +1058,22 @@ def compilar_super_planilla_critic_excel(
 
     for i in range(n_t):
         rr = r_rk_ini + i
-        rr_pr = 2 + i
-        c_t = ws7.cell(row=rr, column=1, value=f"='para_r'!A{rr_pr}")
+        rr_n = r_n_ini + i
+        c_t = ws7.cell(row=rr, column=1, value=f"='Normalizado 2017'!A{rr_n}")
         c_t.font = f_cell
         c_t.border = borde
 
-        c_17ig = ws7.cell(row=rr, column=2, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
-        c_17ju = ws7.cell(row=rr, column=3, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
-        c_17cr = ws7.cell(row=rr, column=4, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
+        c_17ig = ws7.cell(row=rr, column=2, value=f"=SUMPRODUCT('Normalizado 2017'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
+        c_17ju = ws7.cell(row=rr, column=3, value=f"=SUMPRODUCT('Normalizado 2017'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
+        c_17cr = ws7.cell(row=rr, column=4, value=f"=SUMPRODUCT('Normalizado 2017'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
 
         c_r17ig = ws7.cell(row=rr, column=5, value=f"=RANK(B{rr},$B${r_rk_ini}:$B${r_rk_fin},0)")
         c_r17ju = ws7.cell(row=rr, column=6, value=f"=RANK(C{rr},$C${r_rk_ini}:$C${r_rk_fin},0)")
         c_r17cr = ws7.cell(row=rr, column=7, value=f"=RANK(D{rr},$D${r_rk_ini}:$D${r_rk_fin},0)")
 
-        c_24ig = ws7.cell(row=rr, column=8, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
-        c_24ju = ws7.cell(row=rr, column=9, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
-        c_24cr = ws7.cell(row=rr, column=10, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
+        c_24ig = ws7.cell(row=rr, column=8, value=f"=SUMPRODUCT('Normalizado 2024'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
+        c_24ju = ws7.cell(row=rr, column=9, value=f"=SUMPRODUCT('Normalizado 2024'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
+        c_24cr = ws7.cell(row=rr, column=10, value=f"=SUMPRODUCT('Normalizado 2024'!${col_d_ini_n}{rr_n}:${col_d_fin_n}{rr_n},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
 
         c_r24ig = ws7.cell(row=rr, column=11, value=f"=RANK(H{rr},$H${r_rk_ini}:$H${r_rk_fin},0)")
         c_r24ju = ws7.cell(row=rr, column=12, value=f"=RANK(I{rr},$I${r_rk_ini}:$I${r_rk_fin},0)")
