@@ -4,25 +4,17 @@ motor_critic_trabajo_autonomo.py
 Trabajo Autónomo Unidad VI — Índice de Desarrollo Territorial (2017 vs. 2024)
 Asignatura: Desarrollo y Gestión Territorial — Universidad de Los Lagos (Prof. Claudio Mancilla)
 
-Funcionalidades:
-1. Soporta 3 fuentes de datos:
-   - Base 33 Comunas Región del Biobío (con datos reales SII 2017/2024 + Censo 2017/2024 precargados
-     automáticamente desde el repositorio + variables editables de Educación, Salud y Vivienda/Pobreza).
-   - Carga de Excel propio (.xlsx) mediante plantilla descargable lista para pegar datos SINIM/CASEN.
-   - Caso Oficial de Cátedra (16 Regiones x 7 Dimensiones, 01_Caso_CRITIC_Completo_2017_2024.xlsx).
-2. Validador automático de rúbrica oficial (ACTIVIDAD INDICES DE DESARROLLO.pdf):
-   - Mínimo 4 dimensiones, mínimo 2 variables por dimensión, mínimo 10 variables totales.
-   - Detector de redundancia entre variables (|r| > 0,90).
-   - Verificación de orientación (+ favorable / - desfavorable).
-3. Motor matemático completo:
-   - Normalización Mín-Máx [0, 1] con base 2017 anclada para 2024.
-   - Índice por dimensión (promedio simple).
-   - 3 métodos de ponderación: (1) Pesos Iguales, (2) Pesos Justificados, (3) Método CRITIC (Diakoulaki et al., 1995).
-   - Comparación de rankings (correlación de Spearman y cambios de posición).
-   - Disparidad (Sigma, CV, Gini, Theil) y Convergencia (Sigma y Beta OLS, lambda, semivida).
-4. Exportación:
-   - Super Planilla Excel (.xlsx) de 7 hojas con fórmulas nativas universales de Excel y gráficos.
-   - Script R Markdown (.Rmd) dinámico listo para ejecutar/compilar en RStudio.
+Características principales:
+- 3 fuentes de datos: 33 comunas Biobío (SII 2017/2024 + Censo INE precargados + plantilla SINIM/CASEN),
+  carga de Excel propio (.xlsx) o Caso Oficial de Cátedra (16 regiones x 7 dimensiones).
+- Validador automático de pauta (mín. 4 dimensiones, mín. 2 var/dim, mín. 10 variables, redundancia |r|>0,90).
+- Normalización Mín-Máx anclada a 2017 (sin recorte por defecto, igual que en cátedra) con alerta de valores <= 0 en 2024.
+- Escala seleccionable 0–100 (formato clase) o 0–1.
+- 3 ponderaciones: Iguales, Justificadas y CRITIC (Diakoulaki et al., 1995), comparación de rankings,
+  estadísticos en niveles (Promedio, SD, CV) y convergencia (Sigma, Beta OLS, Gini, Theil).
+- Exportación a Excel (.xlsx) en estilo sobrio de cátedra (Calibri 10pt, encabezados gris claro,
+  hojas 2017, Normalizado 2017, para_r, 2024, Normalizado 2024, para_r_2024 y Ranking - convergencia,
+  con fórmulas nativas y metadatos limpios) + script R Markdown (.Rmd) con bloque REAT.
 """
 
 import io
@@ -35,8 +27,6 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import stats
 from openpyxl import Workbook
-from openpyxl.chart import BarChart, Reference
-from openpyxl.formatting.rule import ColorScaleRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -57,8 +47,7 @@ def _norm_txt(s: str) -> str:
 
 def _gini_vector(vals: np.ndarray) -> float:
     x = np.asarray(vals, dtype=float)
-    x = x[np.isfinite(x)]
-    x = np.maximum(x, 0.0)
+    x = x[np.isfinite(x) & (x >= 0)]
     n = len(x)
     if n <= 1 or np.sum(x) <= 0:
         return 0.0
@@ -81,9 +70,9 @@ def _theil_vector(vals: np.ndarray) -> float:
 
 def _datos_default_biobio_33():
     """
-    Construye el esquema base de 4 dimensiones y 10 variables para las 33 comunas del Biobío (2017 y 2024).
-    Extrae automáticamente ventas UF, empresas y trabajadores 2017/2024 desde el SII del repo + Censo 2017/2024
-    cuando los archivos existen; las demás dimensiones vienen precargadas como plantilla editable lista para SINIM/CASEN.
+    Esquema base de 4 dimensiones y 10 variables para las 33 comunas del Biobío (2017 y 2024).
+    Extrae ventas UF, empresas y trabajadores 2017/2024 desde el SII del repositorio + Censo INE
+    cuando el archivo existe; las otras dimensiones quedan como plantilla editable lista para SINIM/CASEN.
     """
     comunas_biobio = [
         ("Alto Biobío", 5923, 6016),
@@ -237,7 +226,7 @@ def _datos_default_biobio_33():
 
 
 def _datos_caso_catedra_16():
-    """Carga el ejemplo oficial del profesor (16 regiones x 16 variables en 7 dimensiones, 2017 y 2024)."""
+    """Carga el ejemplo oficial del curso (16 regiones x 16 variables en 7 dimensiones, 2017 y 2024)."""
     rutas = [ARCHIVO_CRITIC_EJ_REPO, "01 Caso_CRITIC_ejemplo_UV (3).xlsx", "01 Caso_CRITIC_ejemplo_UV.xlsx"]
     ruta_ok = next((r for r in rutas if os.path.exists(r)), None)
     if ruta_ok is None:
@@ -274,7 +263,7 @@ def _datos_caso_catedra_16():
             "Variable": var_names,
             "Dimension": dim_map,
             "Orientacion": ["+"] * len(var_names),
-            "Fuente": ["Ejemplo Cátedra UV (ya recodificado +)"] * len(var_names),
+            "Fuente": ["Ejemplo cátedra UV (recodificado +)"] * len(var_names),
         })
         return df17, df24, meta
     except Exception:
@@ -282,7 +271,7 @@ def _datos_caso_catedra_16():
 
 
 def validar_rubrica_u6(df17: pd.DataFrame, df24: pd.DataFrame, meta_vars: pd.DataFrame) -> dict:
-    """Verifica el cumplimiento exacto de los puntos 2a, 2b, 2c, 2d y alineación 2017-2024."""
+    """Verifica el cumplimiento de los requisitos de la pauta (puntos 2a, 2b, 2c, 2d y alineación)."""
     vars_ok = [v for v in meta_vars["Variable"].tolist() if v in df17.columns and v in df24.columns]
     meta_f = meta_vars[meta_vars["Variable"].isin(vars_ok)].copy()
     conteo_dim = meta_f.groupby("Dimension")["Variable"].count()
@@ -300,16 +289,16 @@ def validar_rubrica_u6(df17: pd.DataFrame, df24: pd.DataFrame, meta_vars: pd.Dat
                 pares_redundantes.append((vars_ok[i], vars_ok[j], float(r_val)))
 
     checks = [
-        ("2a. Mínimo 4 dimensiones", n_dims >= 4, f"{n_dims} dimensiones configuradas"),
+        ("2a. Mínimo 4 dimensiones", n_dims >= 4, f"{n_dims} dimensiones"),
         ("2b. Mínimo 2 variables por dimensión", min_var_por_dim >= 2, f"Mínimo actual: {min_var_por_dim} var/dim"),
-        ("2c. Mínimo 10 variables en total", n_vars >= 10, f"{n_vars} variables totales"),
+        ("2c. Mínimo 10 variables en total", n_vars >= 10, f"{n_vars} variables"),
         ("2d. Sin alta redundancia (|r| <= 0,90)", len(pares_redundantes) == 0,
          "Sin pares redundantes" if not pares_redundantes else f"{len(pares_redundantes)} par(es) con |r|>0,90"),
         ("Alineación 2017 vs. 2024", len(df17) == len(df24) and list(df17["Territorio"]) == list(df24["Territorio"]),
          f"{len(df17)} territorios alineados"),
     ]
     return {
-        "df_checks": pd.DataFrame(checks, columns=["Criterio Pauta U.VI", "Cumple", "Diagnóstico"]),
+        "df_checks": pd.DataFrame(checks, columns=["Criterio Pauta", "Cumple", "Diagnóstico"]),
         "pares_redundantes": pares_redundantes,
         "conteo_dim": conteo_dim,
         "vars_ok": vars_ok,
@@ -323,18 +312,21 @@ def calcular_motor_critic_completo(
     meta_vars: pd.DataFrame,
     pesos_justificados: dict,
     recortar_2024_01: bool = False,
+    escala_100: bool = True,
 ) -> dict:
     """
     Ejecuta el cálculo completo de la Unidad VI:
-    - Normalización Mín-Máx [0,1] usando min/max del 2017 como base de 2024 (respetando orientación + / -).
-    - Índice por dimensión (promedio simple de sus variables).
-    - 3 Ponderaciones: Iguales, Justificados y CRITIC (calculados sobre 2017 y fijados para 2024).
-    - Rankings comparados, correlación de Spearman entre métodos, disparidad y convergencia (Sigma y Beta).
+    - Normalización Mín-Máx usando min/max 2017 como base para 2024 (respetando orientación + / -).
+    - Índice por dimensión (promedio simple).
+    - 3 ponderaciones: Iguales, Justificadas y CRITIC (calculadas en 2017 y fijas para 2024).
+    - Escala 0–100 (formato clase) o 0–1.
+    - Detección de territorios con ID2024 <= 0 (excluidos de ln() pero incluidos en Promedio, SD y CV en niveles).
     """
     vars_list = [v for v in meta_vars["Variable"].tolist() if v in df17.columns and v in df24.columns]
     meta_f = meta_vars[meta_vars["Variable"].isin(vars_list)].reset_index(drop=True)
     dims_order = list(dict.fromkeys(meta_f["Dimension"].tolist()))
     territorios = df17["Territorio"].astype(str).str.strip().tolist()
+    factor = 100.0 if escala_100 else 1.0
 
     X17 = df17[vars_list].apply(pd.to_numeric, errors="coerce").fillna(0.0).copy()
     X24 = df24[vars_list].apply(pd.to_numeric, errors="coerce").fillna(0.0).copy()
@@ -398,13 +390,13 @@ def calcular_motor_critic_completo(
         "Peso_CRITIC": w_critic.values,
     })
 
-    id17_ig = M17.values @ w_igual.values
-    id17_ju = M17.values @ w_just.values
-    id17_cr = M17.values @ w_critic.values
+    id17_ig = (M17.values @ w_igual.values) * factor
+    id17_ju = (M17.values @ w_just.values) * factor
+    id17_cr = (M17.values @ w_critic.values) * factor
 
-    id24_ig = M24.values @ w_igual.values
-    id24_ju = M24.values @ w_just.values
-    id24_cr = M24.values @ w_critic.values
+    id24_ig = (M24.values @ w_igual.values) * factor
+    id24_ju = (M24.values @ w_just.values) * factor
+    id24_cr = (M24.values @ w_critic.values) * factor
 
     df_res = pd.DataFrame({
         "Territorio": territorios,
@@ -430,6 +422,11 @@ def calcular_motor_critic_completo(
     sp_17_ju_cr = float(stats.spearmanr(df_res["ID17_Justif"], df_res["ID17_CRITIC"]).statistic)
     sp_24_ig_cr = float(stats.spearmanr(df_res["ID24_Iguales"], df_res["ID24_CRITIC"]).statistic)
 
+    # Detección de valores <= 0 en 2024 (por uso de Mín-Máx 2017 sin recorte)
+    no_pos_critic_24 = [territorios[i] for i in range(len(territorios)) if id24_cr[i] <= 0]
+    norm24_min = float(norm24.min().min()) if not norm24.empty else 0.0
+    norm24_max = float(norm24.max().max()) if not norm24.empty else 1.0
+
     T_anios = 7
     filas_conv = []
     beta_details = {}
@@ -440,13 +437,15 @@ def calcular_motor_critic_completo(
     ]:
         v17 = np.asarray(v17, dtype=float)
         v24 = np.asarray(v24, dtype=float)
+        mu17, mu24 = float(np.mean(v17)), float(np.mean(v24))
         sd17_n, sd24_n = float(np.std(v17, ddof=1)), float(np.std(v24, ddof=1))
-        cv17 = sd17_n / max(float(np.mean(v17)), 1e-12)
-        cv24 = sd24_n / max(float(np.mean(v24)), 1e-12)
+        cv17 = sd17_n / abs(mu17) if abs(mu17) > 1e-12 else 0.0
+        cv24 = sd24_n / abs(mu24) if abs(mu24) > 1e-12 else 0.0
         g17, g24 = _gini_vector(v17), _gini_vector(v24)
         th17, th24 = _theil_vector(v17), _theil_vector(v24)
 
         mask = (v17 > 0) & (v24 > 0)
+        n_excl_ln = int(np.sum(~mask))
         if np.sum(mask) >= 3:
             ln17 = np.log(v17[mask])
             ln24 = np.log(v24[mask])
@@ -466,23 +465,26 @@ def calcular_motor_critic_completo(
 
         filas_conv.append({
             "Metodo": nombre_m,
-            "Media_2017": float(np.mean(v17)),
-            "Media_2024": float(np.mean(v24)),
-            "Sigma_ln_2017": sig17,
-            "Sigma_ln_2024": sig24,
-            "Var_Sigma": sig24 - sig17,
+            "Promedio_2017": mu17,
+            "Promedio_2024": mu24,
+            "SD_2017": sd17_n,
+            "SD_2024": sd24_n,
             "CV_2017": cv17,
             "CV_2024": cv24,
+            "Sigma_ln_2017": sig17,
+            "Sigma_ln_2024": sig24,
             "Gini_2017": g17,
             "Gini_2024": g24,
             "Theil_2017": th17,
             "Theil_2024": th24,
+            "Excluidos_ln": n_excl_ln,
             "Beta_OLS": beta_val,
             "Alpha_OLS": alpha_val,
             "R2_Beta": r2_val,
             "p_valor_Beta": p_val,
             "Lambda_anual": lam,
             "Semivida_anios": hl,
+            "Conclusion_CV": "Menor dispersión (CV baja)" if cv24 < cv17 else "Mayor dispersión (CV sube)",
             "Conclusion_Sigma": "Convergencia Sigma" if sig24 < sig17 else "Divergencia Sigma",
             "Conclusion_Beta": (
                 "Convergencia Beta (sig. 5%)" if (beta_val < 0 and p_val < 0.05)
@@ -518,6 +520,11 @@ def calcular_motor_critic_completo(
         "df_res": df_res,
         "df_conv": pd.DataFrame(filas_conv),
         "beta_details": beta_details,
+        "escala_100": escala_100,
+        "factor": factor,
+        "no_pos_critic_24": no_pos_critic_24,
+        "norm24_min": norm24_min,
+        "norm24_max": norm24_max,
         "spearman": {
             "2017_ig_vs_cr": sp_17_ig_cr,
             "2017_ju_vs_cr": sp_17_ju_cr,
@@ -527,7 +534,7 @@ def calcular_motor_critic_completo(
 
 
 def generar_plantilla_entrada_excel(df17: pd.DataFrame, df24: pd.DataFrame, meta_vars: pd.DataFrame) -> bytes:
-    """Genera una plantilla Excel limpia (hojas Config, 2017, 2024) para pegar datos SINIM/CASEN y re-subir."""
+    """Genera plantilla Excel sobria (hojas Config, 2017, 2024) para pegar datos SINIM/CASEN y re-subir."""
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
         meta_vars.to_excel(writer, index=False, sheet_name="Config")
@@ -543,18 +550,23 @@ def compilar_super_planilla_critic_excel(
     justificacion_pesos: str = "",
 ) -> bytes:
     """
-    Construye la Super Planilla Excel (.xlsx) de 7 hojas con FÓRMULAS NATIVAS UNIVERSALES DE EXCEL:
-    1. Base 2017 (datos brutos, fila de orientación +/-, Mín y Máx 2017).
-    2. Normalizado 2017 (fórmulas Mín-Máx con orientación + índice por dimensión promedio simple).
-    3. para_r (tabla limpia de dimensiones 2017 lista para read_excel en RStudio sin filas basura).
-    4. Base 2024 (datos brutos 2024).
-    5. Normalizado 2024 (fórmulas Mín-Máx ancladas al Mín y Máx de Base 2017 + promedio por dimensión).
-    6. para_r_2024 (tabla limpia de dimensiones 2024 para RStudio).
-    7. CRITIC y 3 Rankings (SD, matriz CORREL, 1-r, C_j, w_j, 3 índices/rankings 2017 y 2024,
-       disparidad, convergencia Sigma y Beta OLS + gráfico nativo).
+    Construye el libro Excel (.xlsx) en estilo sobrio de cátedra (Calibri 10pt, encabezados gris claro,
+    sin mapas de calor ni banners estridentes, metadatos vacíos) siguiendo la estructura exacta del curso:
+      1. 2017
+      2. Normalizado 2017
+      3. para_r
+      4. 2024
+      5. Normalizado 2024
+      6. para_r_2024
+      7. Ranking - convergencia
     """
     wb = Workbook()
     wb.remove(wb.active)
+    wb.properties.creator = ""
+    wb.properties.lastModifiedBy = ""
+    wb.properties.title = ""
+    wb.properties.subject = ""
+    wb.properties.description = ""
 
     territorios = calc["territorios"]
     vars_list = calc["vars_list"]
@@ -565,61 +577,70 @@ def compilar_super_planilla_critic_excel(
     X24 = calc["X24"]
     df_pesos = calc["df_pesos"]
     df_conv = calc["df_conv"]
+    escala_100 = bool(calc.get("escala_100", True))
+    mult_str = "*100" if escala_100 else ""
+    fmt_id = "0.00" if escala_100 else "0.000"
 
     n_t = len(territorios)
     n_v = len(vars_list)
     n_d = len(dims_order)
 
-    fill_tit = PatternFill("solid", fgColor="1E3A5F")
-    fill_hdr = PatternFill("solid", fgColor="2F5597")
-    fill_sub = PatternFill("solid", fgColor="D9E1F2")
-    fill_tot = PatternFill("solid", fgColor="EDEDED")
-    fill_calc = PatternFill("solid", fgColor="F2F6FC")
-    fill_pos = PatternFill("solid", fgColor="E2EFDA")
-    fill_neg = PatternFill("solid", fgColor="FCE4D6")
+    # Paleta sobria estándar de Excel (idéntica al estilo del ramo y motor_sii_exportador.py)
+    fill_hdr = PatternFill("solid", fgColor="D9D9D9")
+    fill_sub = PatternFill("solid", fgColor="EDEDED")
+    fill_tot = PatternFill("solid", fgColor="E2E2E2")
+    fill_soft = PatternFill("solid", fgColor="F2F2F2")
 
-    f_tit = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
-    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    f_sub = Font(name="Calibri", size=10, bold=True, color="1E3A5F")
-    f_bold = Font(name="Calibri", size=10, bold=True, color="111827")
-    f_cell = Font(name="Calibri", size=10, color="1F2937")
-    f_note = Font(name="Calibri", size=9.5, italic=True, color="4B5563")
+    f_tit = Font(name="Calibri", size=11, bold=True, color="000000")
+    f_note = Font(name="Calibri", size=10, italic=True, color="333333")
+    f_hdr = Font(name="Calibri", size=10, bold=True, color="000000")
+    f_bold = Font(name="Calibri", size=10, bold=True, color="000000")
+    f_cell = Font(name="Calibri", size=10, color="000000")
 
     thin = Side(style="thin", color="BFBFBF")
-    med_dark = Side(style="thin", color="1E3A5F")
-    dbl = Side(style="double", color="1E3A5F")
+    dark_top = Side(style="thin", color="000000")
+    dbl_bot = Side(style="double", color="000000")
     borde = Border(left=thin, right=thin, top=thin, bottom=thin)
-    borde_tot = Border(left=thin, right=thin, top=med_dark, bottom=dbl)
+    borde_tot = Border(left=thin, right=thin, top=dark_top, bottom=dbl_bot)
 
-    def _autoajustar(ws, min_w=12, max_w=28, col_a=24):
+    def _autoajustar(ws, min_w=11, max_w=24, col_a=22):
+        merged_h = set()
+        for rng in ws.merged_cells.ranges:
+            if rng.max_col > rng.min_col:
+                for rm in range(rng.min_row, rng.max_row + 1):
+                    for cm in range(rng.min_col, rng.max_col + 1):
+                        merged_h.add((rm, cm))
         for c_i in range(1, ws.max_column + 1):
             col_l = get_column_letter(c_i)
             mx = 0
-            for r_i in range(1, min(ws.max_row + 1, 80)):
+            for r_i in range(1, min(ws.max_row + 1, 90)):
+                if (r_i, c_i) in merged_h:
+                    continue
                 v = ws.cell(row=r_i, column=c_i).value
                 if v is not None and not str(v).startswith("="):
                     mx = max(mx, len(str(v)))
-            ws.column_dimensions[col_l].width = col_a if c_i == 1 else max(min_w, min(mx + 3, max_w))
+            ws.column_dimensions[col_l].width = max(col_a, min(mx + 3, 34)) if c_i == 1 else max(min_w, min(mx + 3, max_w))
 
-    # HOJA 1: Base 2017
-    ws1 = wb.create_sheet("Base 2017")
-    ws1.cell(row=1, column=1, value="Dimensión").font = f_sub
-    ws1.cell(row=2, column=1, value="Orientación (+ / -)").font = f_sub
+    # =========================================================================
+    # HOJA 1: 2017 (Fila 1=Dimensión, Fila 2=Orientación, Fila 3=Variable, Filas 4..=Datos, luego Min/Max)
+    # =========================================================================
+    ws1 = wb.create_sheet("2017")
+    ws1.cell(row=1, column=1, value="Dimensión").font = f_bold
+    ws1.cell(row=2, column=1, value="Orientación").font = f_bold
     ws1.cell(row=3, column=1, value="Territorio").font = f_hdr
     ws1.cell(row=1, column=1).fill = fill_sub
-    ws1.cell(row=2, column=1).fill = fill_sub
+    ws1.cell(row=2, column=1).fill = fill_soft
     ws1.cell(row=3, column=1).fill = fill_hdr
-    for r_h in (1, 2, 3):
-        ws1.cell(row=r_h, column=1).border = borde
+    for rh in (1, 2, 3):
+        ws1.cell(row=rh, column=1).border = borde
 
     for j, row_m in meta_f.iterrows():
         c_idx = 2 + j
         c_dim = ws1.cell(row=1, column=c_idx, value=str(row_m["Dimension"]))
         c_ori = ws1.cell(row=2, column=c_idx, value=str(row_m["Orientacion"]))
         c_var = ws1.cell(row=3, column=c_idx, value=str(row_m["Variable"]))
-        c_dim.fill, c_dim.font = fill_sub, f_sub
-        c_ori.fill = fill_pos if str(row_m["Orientacion"]).strip() == "+" else fill_neg
-        c_ori.font = f_bold
+        c_dim.fill, c_dim.font = fill_sub, f_bold
+        c_ori.fill, c_ori.font = fill_soft, f_bold
         c_var.fill, c_var.font = fill_hdr, f_hdr
         for cc in (c_dim, c_ori, c_var):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -628,8 +649,8 @@ def compilar_super_planilla_critic_excel(
 
     r_ini = 4
     r_fin = r_ini + n_t - 1
-    r_min17 = r_fin + 1
-    r_max17 = r_fin + 2
+    r_min17 = r_fin + 2
+    r_max17 = r_fin + 3
 
     for i, terr in enumerate(territorios):
         rr = r_ini + i
@@ -639,12 +660,12 @@ def compilar_super_planilla_critic_excel(
         for j, v_col in enumerate(vars_list):
             cv = ws1.cell(row=rr, column=2 + j, value=float(X17.iloc[i][v_col]))
             cv.font = f_cell
-            cv.number_format = "#,##0.00"
+            cv.number_format = "0.000" if abs(float(X17.iloc[i][v_col])) < 10 else "#,##0.00"
             cv.alignment = Alignment(horizontal="right", vertical="center")
             cv.border = borde
 
-    ws1.cell(row=r_min17, column=1, value="Mínimo 2017 (Base)").font = f_bold
-    ws1.cell(row=r_max17, column=1, value="Máximo 2017 (Base)").font = f_bold
+    ws1.cell(row=r_min17, column=1, value="Mínimo 2017").font = f_bold
+    ws1.cell(row=r_max17, column=1, value="Máximo 2017").font = f_bold
     for rr_s, fn_s in [(r_min17, "MIN"), (r_max17, "MAX")]:
         ws1.cell(row=rr_s, column=1).fill = fill_tot
         ws1.cell(row=rr_s, column=1).border = borde_tot
@@ -659,10 +680,12 @@ def compilar_super_planilla_critic_excel(
     ws1.freeze_panes = "B4"
     _autoajustar(ws1)
 
-    # HOJA 2: Normalizado 2017
+    # =========================================================================
+    # HOJA 2: Normalizado 2017 (Variables normalizadas + promedio simple por Dimensión)
+    # =========================================================================
     ws2 = wb.create_sheet("Normalizado 2017")
     ws2.cell(row=1, column=1, value="Dimensión").fill = fill_sub
-    ws2.cell(row=1, column=1).font = f_sub
+    ws2.cell(row=1, column=1).font = f_bold
     ws2.cell(row=2, column=1, value="Territorio").fill = fill_hdr
     ws2.cell(row=2, column=1).font = f_hdr
     ws2.cell(row=1, column=1).border = borde
@@ -674,7 +697,7 @@ def compilar_super_planilla_critic_excel(
         var_col_in_norm[str(row_m["Variable"])] = get_column_letter(c_idx)
         c1 = ws2.cell(row=1, column=c_idx, value=str(row_m["Dimension"]))
         c2 = ws2.cell(row=2, column=c_idx, value=str(row_m["Variable"]))
-        c1.fill, c1.font = fill_sub, f_sub
+        c1.fill, c1.font = fill_sub, f_bold
         c2.fill, c2.font = fill_hdr, f_hdr
         for cc in (c1, c2):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -687,8 +710,8 @@ def compilar_super_planilla_critic_excel(
         dim_col_letters[d_nom] = get_column_letter(c_idx)
         c1 = ws2.cell(row=1, column=c_idx, value=f"Dimensión {k + 1}")
         c2 = ws2.cell(row=2, column=c_idx, value=d_nom)
-        c1.fill, c1.font = fill_pos, f_bold
-        c2.fill, c2.font = fill_tit, f_hdr
+        c1.fill, c1.font = fill_sub, f_bold
+        c2.fill, c2.font = fill_hdr, f_hdr
         for cc in (c1, c2):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
             cc.border = borde
@@ -698,21 +721,21 @@ def compilar_super_planilla_critic_excel(
     for i in range(n_t):
         rr_n = r_n_ini + i
         rr_b = r_ini + i
-        ct = ws2.cell(row=rr_n, column=1, value=f"='Base 2017'!A{rr_b}")
+        ct = ws2.cell(row=rr_n, column=1, value=f"='2017'!A{rr_b}")
         ct.font = f_cell
         ct.border = borde
 
         for j in range(n_v):
             col_l = get_column_letter(2 + j)
             f_mm = (
-                f"=IF(('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17})=0,0,"
-                f"IF('Base 2017'!{col_l}$2=\"-\","
-                f"('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}{rr_b})/('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17}),"
-                f"('Base 2017'!{col_l}{rr_b}-'Base 2017'!{col_l}${r_min17})/('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17})))"
+                f"=IF(('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17})=0,0,"
+                f"IF('2017'!{col_l}$2=\"-\","
+                f"('2017'!{col_l}${r_max17}-'2017'!{col_l}{rr_b})/('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17}),"
+                f"('2017'!{col_l}{rr_b}-'2017'!{col_l}${r_min17})/('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17})))"
             )
             cv = ws2.cell(row=rr_n, column=2 + j, value=f_mm)
             cv.font = f_cell
-            cv.number_format = "0.0000"
+            cv.number_format = "0.000"
             cv.alignment = Alignment(horizontal="right", vertical="center")
             cv.border = borde
 
@@ -720,14 +743,16 @@ def compilar_super_planilla_critic_excel(
             refs = ",".join([f"{var_col_in_norm[v]}{rr_n}" for v in dim_to_vars[d_nom]])
             cd = ws2.cell(row=rr_n, column=dim_col_start + k, value=f"=AVERAGE({refs})")
             cd.font = f_bold
-            cd.fill = fill_calc
-            cd.number_format = "0.0000"
+            cd.fill = fill_soft
+            cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
             cd.border = borde
     ws2.freeze_panes = "B3"
     _autoajustar(ws2)
 
-    # HOJA 3: para_r
+    # =========================================================================
+    # HOJA 3: para_r (Tabla limpia de dimensiones 2017 para RStudio)
+    # =========================================================================
     ws3 = wb.create_sheet("para_r")
     ws3.cell(row=1, column=1, value="regiones").fill = fill_hdr
     ws3.cell(row=1, column=1).font = f_hdr
@@ -747,31 +772,32 @@ def compilar_super_planilla_critic_excel(
             d_let = dim_col_letters[d_nom]
             cd = ws3.cell(row=rr_r, column=2 + k, value=f"='Normalizado 2017'!{d_let}{rr_n}")
             cd.font = f_cell
-            cd.number_format = "0.0000"
+            cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
             cd.border = borde
     ws3.freeze_panes = "B2"
     _autoajustar(ws3)
 
-    # HOJA 4: Base 2024
-    ws4 = wb.create_sheet("Base 2024")
+    # =========================================================================
+    # HOJA 4: 2024
+    # =========================================================================
+    ws4 = wb.create_sheet("2024")
     ws4.cell(row=1, column=1, value="Dimensión").fill = fill_sub
-    ws4.cell(row=1, column=1).font = f_sub
-    ws4.cell(row=2, column=1, value="Orientación (+ / -)").fill = fill_sub
-    ws4.cell(row=2, column=1).font = f_sub
+    ws4.cell(row=1, column=1).font = f_bold
+    ws4.cell(row=2, column=1, value="Orientación").fill = fill_soft
+    ws4.cell(row=2, column=1).font = f_bold
     ws4.cell(row=3, column=1, value="Territorio").fill = fill_hdr
     ws4.cell(row=3, column=1).font = f_hdr
-    for r_h in (1, 2, 3):
-        ws4.cell(row=r_h, column=1).border = borde
+    for rh in (1, 2, 3):
+        ws4.cell(row=rh, column=1).border = borde
 
     for j, row_m in meta_f.iterrows():
         c_idx = 2 + j
         c_dim = ws4.cell(row=1, column=c_idx, value=str(row_m["Dimension"]))
         c_ori = ws4.cell(row=2, column=c_idx, value=str(row_m["Orientacion"]))
         c_var = ws4.cell(row=3, column=c_idx, value=str(row_m["Variable"]))
-        c_dim.fill, c_dim.font = fill_sub, f_sub
-        c_ori.fill = fill_pos if str(row_m["Orientacion"]).strip() == "+" else fill_neg
-        c_ori.font = f_bold
+        c_dim.fill, c_dim.font = fill_sub, f_bold
+        c_ori.fill, c_ori.font = fill_soft, f_bold
         c_var.fill, c_var.font = fill_hdr, f_hdr
         for cc in (c_dim, c_ori, c_var):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -786,16 +812,18 @@ def compilar_super_planilla_critic_excel(
         for j, v_col in enumerate(vars_list):
             cv = ws4.cell(row=rr, column=2 + j, value=float(X24.iloc[i][v_col]))
             cv.font = f_cell
-            cv.number_format = "#,##0.00"
+            cv.number_format = "0.000" if abs(float(X24.iloc[i][v_col])) < 10 else "#,##0.00"
             cv.alignment = Alignment(horizontal="right", vertical="center")
             cv.border = borde
     ws4.freeze_panes = "B4"
     _autoajustar(ws4)
 
-    # HOJA 5: Normalizado 2024 (anclado a Mín-Máx de Base 2017)
+    # =========================================================================
+    # HOJA 5: Normalizado 2024 (Base Mín-Máx de 2017)
+    # =========================================================================
     ws5 = wb.create_sheet("Normalizado 2024")
-    ws5.cell(row=1, column=1, value="Base Mín-Máx: 2017").fill = fill_sub
-    ws5.cell(row=1, column=1).font = f_sub
+    ws5.cell(row=1, column=1, value="Base Mín-Máx 2017").fill = fill_sub
+    ws5.cell(row=1, column=1).font = f_bold
     ws5.cell(row=2, column=1, value="Territorio").fill = fill_hdr
     ws5.cell(row=2, column=1).font = f_hdr
     ws5.cell(row=1, column=1).border = borde
@@ -805,7 +833,7 @@ def compilar_super_planilla_critic_excel(
         c_idx = 2 + j
         c1 = ws5.cell(row=1, column=c_idx, value=str(row_m["Dimension"]))
         c2 = ws5.cell(row=2, column=c_idx, value=str(row_m["Variable"]))
-        c1.fill, c1.font = fill_sub, f_sub
+        c1.fill, c1.font = fill_sub, f_bold
         c2.fill, c2.font = fill_hdr, f_hdr
         for cc in (c1, c2):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -815,8 +843,8 @@ def compilar_super_planilla_critic_excel(
         c_idx = dim_col_start + k
         c1 = ws5.cell(row=1, column=c_idx, value=f"Dimensión {k + 1}")
         c2 = ws5.cell(row=2, column=c_idx, value=d_nom)
-        c1.fill, c1.font = fill_pos, f_bold
-        c2.fill, c2.font = fill_tit, f_hdr
+        c1.fill, c1.font = fill_sub, f_bold
+        c2.fill, c2.font = fill_hdr, f_hdr
         for cc in (c1, c2):
             cc.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
             cc.border = borde
@@ -825,21 +853,21 @@ def compilar_super_planilla_critic_excel(
     for i in range(n_t):
         rr_n = r_n_ini + i
         rr_b = r_ini + i
-        ct = ws5.cell(row=rr_n, column=1, value=f"='Base 2024'!A{rr_b}")
+        ct = ws5.cell(row=rr_n, column=1, value=f"='2024'!A{rr_b}")
         ct.font = f_cell
         ct.border = borde
 
         for j in range(n_v):
             col_l = get_column_letter(2 + j)
             f_mm24 = (
-                f"=IF(('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17})=0,0,"
-                f"IF('Base 2017'!{col_l}$2=\"-\","
-                f"('Base 2017'!{col_l}${r_max17}-'Base 2024'!{col_l}{rr_b})/('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17}),"
-                f"('Base 2024'!{col_l}{rr_b}-'Base 2017'!{col_l}${r_min17})/('Base 2017'!{col_l}${r_max17}-'Base 2017'!{col_l}${r_min17})))"
+                f"=IF(('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17})=0,0,"
+                f"IF('2017'!{col_l}$2=\"-\","
+                f"('2017'!{col_l}${r_max17}-'2024'!{col_l}{rr_b})/('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17}),"
+                f"('2024'!{col_l}{rr_b}-'2017'!{col_l}${r_min17})/('2017'!{col_l}${r_max17}-'2017'!{col_l}${r_min17})))"
             )
             cv = ws5.cell(row=rr_n, column=2 + j, value=f_mm24)
             cv.font = f_cell
-            cv.number_format = "0.0000"
+            cv.number_format = "0.000"
             cv.alignment = Alignment(horizontal="right", vertical="center")
             cv.border = borde
 
@@ -847,14 +875,16 @@ def compilar_super_planilla_critic_excel(
             refs = ",".join([f"{var_col_in_norm[v]}{rr_n}" for v in dim_to_vars[d_nom]])
             cd = ws5.cell(row=rr_n, column=dim_col_start + k, value=f"=AVERAGE({refs})")
             cd.font = f_bold
-            cd.fill = fill_calc
-            cd.number_format = "0.0000"
+            cd.fill = fill_soft
+            cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
             cd.border = borde
     ws5.freeze_panes = "B3"
     _autoajustar(ws5)
 
+    # =========================================================================
     # HOJA 6: para_r_2024
+    # =========================================================================
     ws6 = wb.create_sheet("para_r_2024")
     ws6.cell(row=1, column=1, value="regiones").fill = fill_hdr
     ws6.cell(row=1, column=1).font = f_hdr
@@ -874,32 +904,23 @@ def compilar_super_planilla_critic_excel(
             d_let = dim_col_letters[d_nom]
             cd = ws6.cell(row=rr_r, column=2 + k, value=f"='Normalizado 2024'!{d_let}{rr_n}")
             cd.font = f_cell
-            cd.number_format = "0.0000"
+            cd.number_format = "0.000"
             cd.alignment = Alignment(horizontal="right", vertical="center")
             cd.border = borde
     ws6.freeze_panes = "B2"
     _autoajustar(ws6)
 
-    # HOJA 7: CRITIC y 3 Rankings
-    ws7 = wb.create_sheet("CRITIC y 3 Rankings")
-    ws7.merge_cells("A1:Q1")
-    ct7 = ws7.cell(row=1, column=1, value=f"ÍNDICE DE DESARROLLO TERRITORIAL (2017–2024) — {titulo_region.upper()} | 3 PONDERACIONES, CRITIC Y CONVERGENCIA")
-    ct7.fill, ct7.font = fill_tit, f_tit
-    ws7.row_dimensions[1].height = 26
+    # =========================================================================
+    # HOJA 7: Ranking - convergencia (mismo nombre y lógica sobria de cátedra)
+    # =========================================================================
+    ws7 = wb.create_sheet("Ranking - convergencia")
+    escala_txt = "escala 0 a 100" if escala_100 else "escala 0 a 1"
+    ws7.cell(row=1, column=1, value=f"Índice de Desarrollo Territorial (2017–2024) - {titulo_region}").font = f_tit
+    ws7.cell(row=2, column=1, value=f"Normalización Mín-Máx base 2017 ({escala_txt}), tres métodos de ponderación y análisis de convergencia.").font = f_note
 
-    ws7.merge_cells("A2:Q2")
-    cs7 = ws7.cell(
-        row=2,
-        column=1,
-        value=f"Dimensiones: {n_d} | Variables: {n_v} | Territorios: {n_t} | Normalización Mín-Máx base 2017 | Pesos 2017 fijos para convergencia 2017–2024",
-    )
-    cs7.font = f_note
-
-    # Bloque 1: Matriz de Correlaciones
+    # Bloque 1: Matriz de correlaciones (2017)
     r_corr_tit = 4
-    ws7.merge_cells(start_row=r_corr_tit, start_column=1, end_row=r_corr_tit, end_column=1 + n_d)
-    cb1 = ws7.cell(row=r_corr_tit, column=1, value="1. Matriz de Correlaciones de Pearson entre Dimensiones (Base 2017 — Fórmulas CORREL)")
-    cb1.fill, cb1.font = fill_sub, f_sub
+    ws7.cell(row=r_corr_tit, column=1, value="1. Matriz de correlaciones entre dimensiones (2017)").font = f_bold
 
     r_corr_hdr = r_corr_tit + 1
     ws7.cell(row=r_corr_hdr, column=1, value="Dimensión").fill = fill_hdr
@@ -919,7 +940,7 @@ def compilar_super_planilla_critic_excel(
         rr = r_corr_ini + i_d
         cr_l = ws7.cell(row=rr, column=1, value=d_row)
         cr_l.font = f_bold
-        cr_l.fill = fill_calc
+        cr_l.fill = fill_soft
         cr_l.border = borde
         col_i_pr = get_column_letter(2 + i_d)
         for j_d in range(n_d):
@@ -930,18 +951,16 @@ def compilar_super_planilla_critic_excel(
                 value=f"=CORREL('para_r'!${col_i_pr}$2:${col_i_pr}${r_pr_fin},'para_r'!${col_j_pr}$2:${col_j_pr}${r_pr_fin})",
             )
             cc.font = f_cell
-            cc.number_format = "0.0000"
+            cc.number_format = "0.000"
             cc.alignment = Alignment(horizontal="right", vertical="center")
             cc.border = borde
 
-    # Bloque 2: Ponderaciones (CRITIC, Iguales y Justificadas)
+    # Bloque 2: Ponderaciones (CRITIC, Iguales, Justificados)
     r_w_tit = r_corr_fin + 2
-    ws7.merge_cells(start_row=r_w_tit, start_column=1, end_row=r_w_tit, end_column=2 + n_d)
-    cb2 = ws7.cell(row=r_w_tit, column=1, value="2. Ponderaciones de Dimensiones: Iguales, Justificadas y Método CRITIC (Fórmulas Vivas)")
-    cb2.fill, cb2.font = fill_sub, f_sub
+    ws7.cell(row=r_w_tit, column=1, value="2. Ponderaciones por dimensión (CRITIC, pesos iguales y pesos justificados)").font = f_bold
 
     r_w_hdr = r_w_tit + 1
-    ws7.cell(row=r_w_hdr, column=1, value="Parámetro / Método").fill = fill_hdr
+    ws7.cell(row=r_w_hdr, column=1, value="Indicador / Ponderador").fill = fill_hdr
     ws7.cell(row=r_w_hdr, column=1).font = f_hdr
     ws7.cell(row=r_w_hdr, column=1).border = borde
     for k, d_nom in enumerate(dims_order):
@@ -949,7 +968,7 @@ def compilar_super_planilla_critic_excel(
         ch.fill, ch.font = fill_hdr, f_hdr
         ch.alignment = Alignment(horizontal="center", vertical="center")
         ch.border = borde
-    c_sum_h = ws7.cell(row=r_w_hdr, column=2 + n_d, value="Suma / Control")
+    c_sum_h = ws7.cell(row=r_w_hdr, column=2 + n_d, value="Total")
     c_sum_h.fill, c_sum_h.font = fill_hdr, f_hdr
     c_sum_h.alignment = Alignment(horizontal="center", vertical="center")
     c_sum_h.border = borde
@@ -963,17 +982,18 @@ def compilar_super_planilla_critic_excel(
     col_fin_d = get_column_letter(1 + n_d)
 
     labels_w = [
-        (r_sd,   "Desviación Estándar 2017 (σ_j)",       fill_calc, False),
-        (r_1mr,  "Conflicto / No Redundancia ∑(1 - r)",  fill_calc, False),
-        (r_cj,   "Contenido Informativo (C_j = σ · ∑)",  fill_calc, True),
-        (r_w_cr, "Peso Método CRITIC (w_j)",             fill_pos,  True),
-        (r_w_ig, "Peso Igual por Dimensión (1/m)",       fill_calc, True),
-        (r_w_ju, "Peso Justificado (Editable)",          fill_neg,  True),
+        (r_sd,   "Desviación estándar (2017)", False, None),
+        (r_1mr,  "Suma (1 - r)",               False, None),
+        (r_cj,   "C = SD * Suma(1 - r)",       False, fill_soft),
+        (r_w_cr, "Ponderador CRITIC",          True,  fill_sub),
+        (r_w_ig, "Ponderador igual (1/m)",     True,  fill_soft),
+        (r_w_ju, "Ponderador justificado",     True,  fill_soft),
     ]
-    for rr, txt, fl, is_b in labels_w:
+    for rr, txt, is_b, fl in labels_w:
         cl = ws7.cell(row=rr, column=1, value=txt)
         cl.font = f_bold if is_b else f_cell
-        cl.fill = fl
+        if fl:
+            cl.fill = fl
         cl.border = borde
 
     for k in range(n_d):
@@ -985,16 +1005,17 @@ def compilar_super_planilla_critic_excel(
         c5 = ws7.cell(row=r_w_ig, column=2 + k, value=f"=1/{n_d}")
         c6 = ws7.cell(row=r_w_ju, column=2 + k, value=float(df_pesos.iloc[k]["Peso_Justificados"]))
 
-        for cel, fmt, fl, is_b in [
-            (c1, "0.0000", fill_calc, False),
-            (c2, "0.0000", fill_calc, False),
-            (c3, "0.0000", fill_calc, True),
-            (c4, "0.00%", fill_pos, True),
-            (c5, "0.00%", fill_calc, True),
-            (c6, "0.00%", fill_neg, True),
+        for cel, fmt, is_b, fl in [
+            (c1, "0.0000", False, None),
+            (c2, "0.0000", False, None),
+            (c3, "0.0000", False, fill_soft),
+            (c4, "0.00%",  True,  fill_sub),
+            (c5, "0.00%",  True,  fill_soft),
+            (c6, "0.00%",  True,  fill_soft),
         ]:
             cel.font = f_bold if is_b else f_cell
-            cel.fill = fl
+            if fl:
+                cel.fill = fl
             cel.number_format = fmt
             cel.alignment = Alignment(horizontal="right", vertical="center")
             cel.border = borde
@@ -1008,31 +1029,27 @@ def compilar_super_planilla_critic_excel(
         cs.border = borde_tot
 
     if justificacion_pesos:
-        ws7.merge_cells(start_row=r_w_ju + 1, start_column=1, end_row=r_w_ju + 1, end_column=2 + n_d)
-        cj_txt = ws7.cell(row=r_w_ju + 1, column=1, value=f"Justificación pesos manuales: {justificacion_pesos}")
-        cj_txt.font = f_note
+        ws7.cell(row=r_w_ju + 1, column=1, value=f"Nota (pesos justificados): {justificacion_pesos}").font = f_note
 
-    # Bloque 3: Índices y Rankings Comparados (Cols A..Q)
+    # Bloque 3: Índices y Rankings 2017 vs 2024 (estilo sobrio de tabla Excel)
     r_rk_tit = r_w_ju + 3
-    ws7.merge_cells(start_row=r_rk_tit, start_column=1, end_row=r_rk_tit, end_column=17)
-    cb3 = ws7.cell(row=r_rk_tit, column=1, value="3. Índices de Desarrollo Territorial (2017 vs. 2024), Rankings Comparados y Variables de Convergencia")
-    cb3.fill, cb3.font = fill_sub, f_sub
+    ws7.cell(row=r_rk_tit, column=1, value=f"3. Índices de desarrollo y rankings ({escala_txt})").font = f_bold
 
     r_rk_hdr = r_rk_tit + 1
     headers_rk = [
         "Territorio",
-        "ID 2017 Iguales", "ID 2017 Justif.", "ID 2017 CRITIC",
-        "Rk17 Iguales", "Rk17 Justif.", "Rk17 CRITIC",
-        "ID 2024 Iguales", "ID 2024 Justif.", "ID 2024 CRITIC",
-        "Rk24 Iguales", "Rk24 Justif.", "Rk24 CRITIC",
-        "Cambio Rk CRITIC", "ln(ID17 CRITIC)", "ln(ID24 CRITIC)", "g anual CRITIC (T=7)",
+        "ID2017 Igual", "ID2017 Justif.", "ID2017 CRITIC",
+        "Rk17 Igual", "Rk17 Justif.", "Rk17 CRITIC",
+        "ID2024 Igual", "ID2024 Justif.", "ID2024 CRITIC",
+        "Rk24 Igual", "Rk24 Justif.", "Rk24 CRITIC",
+        "Var. Rk CRITIC", "ln(ID17 CRITIC)", "ln(ID24 CRITIC)", "g anual CRITIC",
     ]
     for ci, h in enumerate(headers_rk, start=1):
         ch = ws7.cell(row=r_rk_hdr, column=ci, value=h)
         ch.fill, ch.font = fill_hdr, f_hdr
         ch.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         ch.border = borde
-    ws7.row_dimensions[r_rk_hdr].height = 28
+    ws7.row_dimensions[r_rk_hdr].height = 26
 
     r_rk_ini = r_rk_hdr + 1
     r_rk_fin = r_rk_ini + n_t - 1
@@ -1044,17 +1061,17 @@ def compilar_super_planilla_critic_excel(
         c_t.font = f_cell
         c_t.border = borde
 
-        c_17ig = ws7.cell(row=rr, column=2, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig})")
-        c_17ju = ws7.cell(row=rr, column=3, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju})")
-        c_17cr = ws7.cell(row=rr, column=4, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr})")
+        c_17ig = ws7.cell(row=rr, column=2, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
+        c_17ju = ws7.cell(row=rr, column=3, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
+        c_17cr = ws7.cell(row=rr, column=4, value=f"=SUMPRODUCT('para_r'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
 
         c_r17ig = ws7.cell(row=rr, column=5, value=f"=RANK(B{rr},$B${r_rk_ini}:$B${r_rk_fin},0)")
         c_r17ju = ws7.cell(row=rr, column=6, value=f"=RANK(C{rr},$C${r_rk_ini}:$C${r_rk_fin},0)")
         c_r17cr = ws7.cell(row=rr, column=7, value=f"=RANK(D{rr},$D${r_rk_ini}:$D${r_rk_fin},0)")
 
-        c_24ig = ws7.cell(row=rr, column=8, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig})")
-        c_24ju = ws7.cell(row=rr, column=9, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju})")
-        c_24cr = ws7.cell(row=rr, column=10, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr})")
+        c_24ig = ws7.cell(row=rr, column=8, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ig}:${col_fin_d}${r_w_ig}){mult_str}")
+        c_24ju = ws7.cell(row=rr, column=9, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_ju}:${col_fin_d}${r_w_ju}){mult_str}")
+        c_24cr = ws7.cell(row=rr, column=10, value=f"=SUMPRODUCT('para_r_2024'!$B{rr_pr}:${col_fin_d}{rr_pr},$B${r_w_cr}:${col_fin_d}${r_w_cr}){mult_str}")
 
         c_r24ig = ws7.cell(row=rr, column=11, value=f"=RANK(H{rr},$H${r_rk_ini}:$H${r_rk_fin},0)")
         c_r24ju = ws7.cell(row=rr, column=12, value=f"=RANK(I{rr},$I${r_rk_ini}:$I${r_rk_fin},0)")
@@ -1066,11 +1083,11 @@ def compilar_super_planilla_critic_excel(
         c_gan = ws7.cell(row=rr, column=17, value=f"=IF(AND(D{rr}>0,J{rr}>0),(P{rr}-O{rr})/7,\"\")")
 
         for cel, fmt, fl, is_b in [
-            (c_17ig, "0.0000", None, False), (c_17ju, "0.0000", None, False), (c_17cr, "0.0000", fill_pos, True),
-            (c_r17ig, "0", None, False), (c_r17ju, "0", None, False), (c_r17cr, "0", fill_pos, True),
-            (c_24ig, "0.0000", None, False), (c_24ju, "0.0000", None, False), (c_24cr, "0.0000", fill_calc, True),
-            (c_r24ig, "0", None, False), (c_r24ju, "0", None, False), (c_r24cr, "0", fill_calc, True),
-            (c_chg, "+0;-0;0", None, True), (c_ln17, "0.0000", None, False), (c_ln24, "0.0000", None, False), (c_gan, "0.0000", None, False),
+            (c_17ig, fmt_id, None, False), (c_17ju, fmt_id, None, False), (c_17cr, fmt_id, fill_soft, True),
+            (c_r17ig, "0", None, False), (c_r17ju, "0", None, False), (c_r17cr, "0", fill_soft, True),
+            (c_24ig, fmt_id, None, False), (c_24ju, fmt_id, None, False), (c_24cr, fmt_id, fill_soft, True),
+            (c_r24ig, "0", None, False), (c_r24ju, "0", None, False), (c_r24cr, "0", fill_soft, True),
+            (c_chg, "+0;-0;0", None, False), (c_ln17, "0.0000", None, False), (c_ln24, "0.0000", None, False), (c_gan, "0.0000", None, False),
         ]:
             cel.font = f_bold if is_b else f_cell
             if fl is not None:
@@ -1079,38 +1096,39 @@ def compilar_super_planilla_critic_excel(
             cel.alignment = Alignment(horizontal="right", vertical="center")
             cel.border = borde
 
-    r_avg_rk = r_rk_fin + 1
+    # Filas de disparidad en niveles debajo de la tabla (exactamente como en el video del profesor)
     r_sd_rk = r_rk_fin + 2
-    r_cv_rk = r_rk_fin + 3
+    r_avg_rk = r_rk_fin + 3
+    r_cv_rk = r_rk_fin + 4
+
+    ws7.cell(row=r_sd_rk, column=1, value="Desviación estándar").font = f_bold
     ws7.cell(row=r_avg_rk, column=1, value="Promedio").font = f_bold
-    ws7.cell(row=r_sd_rk, column=1, value="Desviación Estándar").font = f_bold
-    ws7.cell(row=r_cv_rk, column=1, value="Coef. de Variación (CV)").font = f_bold
-    for rr_s in (r_avg_rk, r_sd_rk, r_cv_rk):
+    ws7.cell(row=r_cv_rk, column=1, value="CV").font = f_bold
+    for rr_s in (r_sd_rk, r_avg_rk, r_cv_rk):
         ws7.cell(row=rr_s, column=1).fill = fill_tot
         ws7.cell(row=rr_s, column=1).border = borde_tot
 
     for ci in (2, 3, 4, 8, 9, 10, 15, 16, 17):
         cl = get_column_letter(ci)
-        c_av = ws7.cell(row=r_avg_rk, column=ci, value=f"=AVERAGE({cl}{r_rk_ini}:{cl}{r_rk_fin})")
         c_sd = ws7.cell(row=r_sd_rk, column=ci, value=f"=STDEV.S({cl}{r_rk_ini}:{cl}{r_rk_fin})")
+        c_av = ws7.cell(row=r_avg_rk, column=ci, value=f"=AVERAGE({cl}{r_rk_ini}:{cl}{r_rk_fin})")
         c_cv = ws7.cell(row=r_cv_rk, column=ci, value=f"=IF({cl}{r_avg_rk}<>0,{cl}{r_sd_rk}/{cl}{r_avg_rk},0)")
-        for cel in (c_av, c_sd, c_cv):
+        for cel, fmt_s in [(c_sd, fmt_id if ci <= 10 else "0.0000"), (c_av, fmt_id if ci <= 10 else "0.0000"), (c_cv, "0.0000")]:
             cel.font = f_bold
             cel.fill = fill_tot
-            cel.number_format = "0.0000"
+            cel.number_format = fmt_s
             cel.alignment = Alignment(horizontal="right", vertical="center")
             cel.border = borde_tot
 
-    # Bloque 4: Disparidad y Convergencia
+    # Bloque 4: Resumen de disparidad y convergencia
     r_cv_tit = r_cv_rk + 2
-    ws7.merge_cells(start_row=r_cv_tit, start_column=1, end_row=r_cv_tit, end_column=12)
-    cb4 = ws7.cell(row=r_cv_tit, column=1, value="4. Análisis de Disparidad y Convergencia 2017 vs. 2024 (T = 7 años)")
-    cb4.fill, cb4.font = fill_sub, f_sub
+    ws7.cell(row=r_cv_tit, column=1, value="4. Resumen de disparidad y convergencia (2017 vs. 2024)").font = f_bold
 
     r_cv_hdr = r_cv_tit + 1
     hdrs_conv = [
-        "Método de Ponderación", "Sigma ln 2017", "Sigma ln 2024", "CV 2017", "CV 2024",
-        "Gini 2017", "Gini 2024", "Theil 2017", "Theil 2024", "Beta OLS (β)", "R² Beta", "Diagnóstico",
+        "Método", "Promedio 2017", "Promedio 2024", "SD 2017", "SD 2024",
+        "CV 2017", "CV 2024", "Sigma ln 2017", "Sigma ln 2024",
+        "Gini 2017", "Gini 2024", "Beta OLS", "R2 Beta", "Resultado",
     ]
     for ci, h in enumerate(hdrs_conv, start=1):
         ch = ws7.cell(row=r_cv_hdr, column=ci, value=h)
@@ -1122,56 +1140,42 @@ def compilar_super_planilla_critic_excel(
     for idx_m, r_m in df_conv.iterrows():
         rr = r_cv_hdr + 1 + idx_m
         es_critic = "CRITIC" in str(r_m["Metodo"])
-        ws7.cell(row=rr, column=1, value=str(r_m["Metodo"])).font = f_bold if es_critic else f_cell
-        ws7.cell(row=rr, column=1).border = borde
+        c_m = ws7.cell(row=rr, column=1, value=str(r_m["Metodo"]))
+        c_m.font = f_bold if es_critic else f_cell
+        c_m.border = borde
         if es_critic:
-            ws7.cell(row=rr, column=1).fill = fill_pos
+            c_m.fill = fill_soft
+
+        col_17_ref = "B" if "Iguales" in str(r_m["Metodo"]) else ("C" if "Justif" in str(r_m["Metodo"]) else "D")
+        col_24_ref = "H" if "Iguales" in str(r_m["Metodo"]) else ("I" if "Justif" in str(r_m["Metodo"]) else "J")
+        nota_ex = f" (excl. {int(r_m['Excluidos_ln'])} <=0 en ln)" if int(r_m["Excluidos_ln"]) > 0 else ""
 
         vals_row = [
-            f"=O{r_sd_rk}" if es_critic else float(r_m["Sigma_ln_2017"]),
-            f"=P{r_sd_rk}" if es_critic else float(r_m["Sigma_ln_2024"]),
-            f"=D{r_cv_rk}" if es_critic else float(r_m["CV_2017"]),
-            f"=J{r_cv_rk}" if es_critic else float(r_m["CV_2024"]),
-            float(r_m["Gini_2017"]),
-            float(r_m["Gini_2024"]),
-            float(r_m["Theil_2017"]),
-            float(r_m["Theil_2024"]),
-            f"=SLOPE(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["Beta_OLS"]),
-            f"=RSQ(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["R2_Beta"]),
-            f"p={r_m['p_valor_Beta']:.3f} | {r_m['Conclusion_Sigma']} / {r_m['Conclusion_Beta']}",
+            (f"={col_17_ref}{r_avg_rk}", fmt_id),
+            (f"={col_24_ref}{r_avg_rk}", fmt_id),
+            (f"={col_17_ref}{r_sd_rk}", fmt_id),
+            (f"={col_24_ref}{r_sd_rk}", fmt_id),
+            (f"={col_17_ref}{r_cv_rk}", "0.0000"),
+            (f"={col_24_ref}{r_cv_rk}", "0.0000"),
+            (f"=O{r_sd_rk}" if es_critic else float(r_m["Sigma_ln_2017"]), "0.0000"),
+            (f"=P{r_sd_rk}" if es_critic else float(r_m["Sigma_ln_2024"]), "0.0000"),
+            (float(r_m["Gini_2017"]), "0.0000"),
+            (float(r_m["Gini_2024"]), "0.0000"),
+            (f"=SLOPE(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["Beta_OLS"]), "0.0000"),
+            (f"=RSQ(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["R2_Beta"]), "0.0000"),
+            (f"{r_m['Conclusion_CV']} | {r_m['Conclusion_Beta']}{nota_ex}", "@"),
         ]
-        for off_c, val in enumerate(vals_row, start=2):
+        for off_c, (val, fmt_v) in enumerate(vals_row, start=2):
             cel = ws7.cell(row=rr, column=off_c, value=val)
             cel.font = f_bold if es_critic else f_cell
             if es_critic:
-                cel.fill = fill_pos
-            if off_c < 12:
-                cel.number_format = "0.0000"
-                cel.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                cel.alignment = Alignment(horizontal="left", vertical="center")
+                cel.fill = fill_soft
+            cel.number_format = fmt_v
+            cel.alignment = Alignment(horizontal="right" if fmt_v != "@" else "left", vertical="center")
             cel.border = borde
 
-    cs_rule = ColorScaleRule(start_type="min", start_color="FCE4D6", mid_type="percentile", mid_value=50, mid_color="FFF2CC", end_type="max", end_color="C6EFCE")
-    ws7.conditional_formatting.add(f"D{r_rk_ini}:D{r_rk_fin}", cs_rule)
-    ws7.conditional_formatting.add(f"J{r_rk_ini}:J{r_rk_fin}", cs_rule)
-
-    chart_w = BarChart()
-    chart_w.type = "col"
-    chart_w.grouping = "clustered"
-    chart_w.title = "Comparación de Ponderaciones por Dimensión"
-    chart_w.y_axis.number_format = "0%"
-    chart_w.style = 2
-    chart_w.width = 18
-    chart_w.height = 10
-    data_w = Reference(ws7, min_col=1, max_col=1 + n_d, min_row=r_w_cr, max_row=r_w_ju)
-    cats_w = Reference(ws7, min_col=2, max_col=1 + n_d, min_row=r_w_hdr)
-    chart_w.add_data(data_w, from_rows=True, titles_from_data=True)
-    chart_w.set_categories(cats_w)
-    ws7.add_chart(chart_w, f"{get_column_letter(max(n_d + 4, 9))}4")
-
     ws7.freeze_panes = "B5"
-    _autoajustar(ws7, min_w=11, max_w=24, col_a=28)
+    _autoajustar(ws7, min_w=11, max_w=22, col_a=24)
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -1180,34 +1184,35 @@ def compilar_super_planilla_critic_excel(
 
 
 def generar_rmd_trabajo_autonomo(calc: dict, nombre_excel: str, titulo_region: str) -> str:
-    """Genera un archivo .Rmd limpio y reproducible para RStudio sincronizado con la Super Planilla."""
+    """Genera un archivo .Rmd sobrio (estilo cátedra) con CRITIC, 3 ponderaciones y bloque REAT."""
     dims = calc["dims_order"]
     n_t = len(calc["territorios"])
     ult_col = get_column_letter(1 + len(dims))
     rango_pr = f"A1:{ult_col}{1 + n_t}"
     dims_r = ", ".join([f'"{d}"' for d in dims])
     w_just_r = ", ".join([f"{float(w):.6f}" for w in calc["df_pesos"]["Peso_Justificados"].values])
+    mult_r = " * 100" if calc.get("escala_100", True) else ""
 
     return f"""---
-title: "Trabajo Autónomo Unidad VI — Índice de Desarrollo Territorial ({titulo_region}, 2017–2024)"
-author: "Desarrollo y Gestión Territorial — Ingeniería Comercial ULagos"
-date: "`r Sys.Date()`"
-output: html_document
+title: "Índice de Desarrollo Territorial 2017–2024 ({titulo_region})"
+output: html_notebook
 ---
 
 ```{{r setup, include=FALSE}}
 knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 ```
 
-# 1. Librerías y Carga de Datos
+# Librerías
 ```{{r}}
 library(readxl)
+library(REAT)
 library(ggplot2)
-library(ggcorrplot)
+```
 
+# Importar datos normalizados (hojas para_r y para_r_2024)
+```{{r}}
 ruta_excel <- "{nombre_excel}"
 
-# Matrices de dimensiones ya normalizadas [0,1] (Mín-Máx base 2017 aplicado a 2024)
 datos_2017 <- read_excel(ruta_excel, sheet = "para_r", range = "{rango_pr}")
 datos_2024 <- read_excel(ruta_excel, sheet = "para_r_2024", range = "{rango_pr}")
 
@@ -1221,86 +1226,86 @@ rownames(X24) <- territorios
 dim(X17)
 ```
 
-# 2. Ponderación Objetiva CRITIC (Diakoulaki et al., 1995)
+# Cálculo de ponderadores CRITIC (base 2017)
 ```{{r}}
 desviaciones <- apply(X17, 2, sd)
+print(desviaciones)
+
 correlacion <- cor(X17, method = "pearson")
+print(round(correlacion, 3))
 
 sumatorias_correlaciones <- rowSums(1 - correlacion)
 C <- desviaciones * sumatorias_correlaciones
-w_critic <- C / sum(C)
+ponderador <- C / sum(C)
+print(ponderador)
+```
 
+# Tres métodos de ponderación y comparación de rankings (2017 vs. 2024)
+```{{r}}
 w_iguales <- rep(1 / length(dimensiones), length(dimensiones))
 names(w_iguales) <- dimensiones
 
 w_justificados <- c({w_just_r})
 names(w_justificados) <- dimensiones
 
-tabla_pesos <- data.frame(
-  Dimension = dimensiones,
-  SD_2017 = round(desviaciones, 4),
-  Conflicto_1_menos_r = round(sumatorias_correlaciones, 4),
-  Info_C = round(C, 4),
-  Peso_Iguales = round(w_iguales, 4),
-  Peso_Justificados = round(w_justificados, 4),
-  Peso_CRITIC = round(w_critic, 4)
-)
-print(tabla_pesos, row.names = FALSE)
-
-ggcorrplot(correlacion, type = "lower", lab = TRUE,
-           title = "Correlación entre Dimensiones — {titulo_region} (2017)")
-```
-
-# 3. Comparación de los 3 Métodos y Rankings (2017 vs. 2024)
-```{{r}}
-df_res <- data.frame(
+resultados <- data.frame(
   Territorio = territorios,
-  ID17_Iguales = drop(X17 %*% w_iguales),
-  ID17_Justif  = drop(X17 %*% w_justificados),
-  ID17_CRITIC  = drop(X17 %*% w_critic),
-  ID24_Iguales = drop(X24 %*% w_iguales),
-  ID24_Justif  = drop(X24 %*% w_justificados),
-  ID24_CRITIC  = drop(X24 %*% w_critic)
+  ID17_Igual  = drop(X17 %*% w_iguales){mult_r},
+  ID17_Justif = drop(X17 %*% w_justificados){mult_r},
+  ID17_CRITIC = drop(X17 %*% ponderador){mult_r},
+  ID24_Igual  = drop(X24 %*% w_iguales){mult_r},
+  ID24_Justif = drop(X24 %*% w_justificados){mult_r},
+  ID24_CRITIC = drop(X24 %*% ponderador){mult_r}
 )
 
-df_res$Rk17_Iguales <- rank(-df_res$ID17_Iguales, ties.method = "min")
-df_res$Rk17_Justif  <- rank(-df_res$ID17_Justif,  ties.method = "min")
-df_res$Rk17_CRITIC  <- rank(-df_res$ID17_CRITIC,  ties.method = "min")
-df_res$Rk24_CRITIC  <- rank(-df_res$ID24_CRITIC,  ties.method = "min")
+resultados$Rk17_Igual  <- rank(-resultados$ID17_Igual,  ties.method = "min")
+resultados$Rk17_Justif <- rank(-resultados$ID17_Justif, ties.method = "min")
+resultados$Rk17_CRITIC <- rank(-resultados$ID17_CRITIC, ties.method = "min")
+resultados$Rk24_CRITIC <- rank(-resultados$ID24_CRITIC, ties.method = "min")
 
-print(df_res[order(df_res$Rk24_CRITIC),
-             c("Territorio", "ID17_CRITIC", "Rk17_CRITIC", "ID24_CRITIC", "Rk24_CRITIC", "Rk17_Iguales", "Rk17_Justif")],
+print(resultados[order(resultados$Rk24_CRITIC),
+                 c("Territorio", "ID17_CRITIC", "Rk17_CRITIC", "ID24_CRITIC", "Rk24_CRITIC", "Rk17_Igual", "Rk17_Justif")],
       row.names = FALSE)
 
 cat("Correlación de Spearman 2017 (Iguales vs CRITIC):",
-    round(cor(df_res$ID17_Iguales, df_res$ID17_CRITIC, method = "spearman"), 4), "\\n")
+    round(cor(resultados$ID17_Igual, resultados$ID17_CRITIC, method = "spearman"), 4), "\\n")
 cat("Correlación de Spearman 2017 (Justificados vs CRITIC):",
-    round(cor(df_res$ID17_Justif, df_res$ID17_CRITIC, method = "spearman"), 4), "\\n")
+    round(cor(resultados$ID17_Justif, resultados$ID17_CRITIC, method = "spearman"), 4), "\\n")
 ```
 
-# 4. Disparidad y Convergencia Sigma y Beta (2017 vs. 2024, T = 7 años)
+# Disparidad y convergencia (REAT: CV, Gini, Sigma y Beta)
 ```{{r}}
-sub <- subset(df_res, ID17_CRITIC > 0 & ID24_CRITIC > 0)
-sub$ln_17 <- log(sub$ID17_CRITIC)
-sub$ln_24 <- log(sub$ID24_CRITIC)
-sub$g_anual <- (sub$ln_24 - sub$ln_17) / 7
+# Estadísticos en niveles (válidos incluso si algún territorio resulta <= 0 en 2024)
+cat("2017 -> Promedio:", round(mean(resultados$ID17_CRITIC), 2),
+    "| SD:", round(sd(resultados$ID17_CRITIC), 4),
+    "| CV:", round(sd(resultados$ID17_CRITIC) / mean(resultados$ID17_CRITIC), 4), "\\n")
+cat("2024 -> Promedio:", round(mean(resultados$ID24_CRITIC), 2),
+    "| SD:", round(sd(resultados$ID24_CRITIC), 4),
+    "| CV:", round(sd(resultados$ID24_CRITIC) / mean(resultados$ID24_CRITIC), 4), "\\n")
 
-cat("Convergencia Sigma -> SD(ln ID17):", round(sd(sub$ln_17), 4),
-    "| SD(ln ID24):", round(sd(sub$ln_24), 4), "\\n")
-cat("Coef. Variación    -> CV 2017:", round(sd(df_res$ID17_CRITIC) / mean(df_res$ID17_CRITIC), 4),
-    "| CV 2024:", round(sd(df_res$ID24_CRITIC) / mean(df_res$ID24_CRITIC), 4), "\\n")
+# Gini y convergencia REAT (filtrando estrictamente valores positivos para logaritmos y Gini)
+pos <- subset(resultados, ID17_CRITIC > 0 & ID24_CRITIC > 0)
+cat("Territorios incluidos en Gini/Sigma/Beta:", nrow(pos), "de", nrow(resultados), "\\n")
 
-modelo_beta <- lm(g_anual ~ ln_17, data = sub)
-summary(modelo_beta)
+gini(pos$ID17_CRITIC)
+gini(pos$ID24_CRITIC)
 
-ggplot(sub, aes(x = ln_17, y = g_anual, label = Territorio)) +
-  geom_point(color = "#1D4ED8", size = 2.8) +
-  geom_smooth(method = "lm", se = FALSE, color = "#DC2626", linetype = "dashed") +
-  geom_text(vjust = -0.6, size = 2.8, check_overlap = TRUE) +
+sigmaconv(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024)
+sigmaconv(log(pos$ID17_CRITIC), 2017, log(pos$ID24_CRITIC), 2024)
+
+betaconv.ols(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024, conditions = NULL, print.results = TRUE)
+
+pos$ln_17 <- log(pos$ID17_CRITIC)
+pos$g_anual <- (log(pos$ID24_CRITIC) - log(pos$ID17_CRITIC)) / 7
+
+ggplot(pos, aes(x = ln_17, y = g_anual, label = Territorio)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed") +
+  geom_text(vjust = -0.6, size = 3, check_overlap = TRUE) +
   labs(
-    title = "Convergencia Beta del Índice de Desarrollo CRITIC ({titulo_region}, 2017–2024)",
+    title = "Convergencia Beta (2017–2024)",
     x = "ln(ID 2017)",
-    y = "Tasa de Crecimiento Anual Media (T = 7 años)"
+    y = "Tasa de crecimiento anual media (T = 7)"
   ) +
   theme_minimal()
 ```
@@ -1308,22 +1313,21 @@ ggplot(sub, aes(x = ln_17, y = g_anual, label = Territorio)) +
 
 
 def renderizar_trabajo_autonomo_critic():
-    """Interfaz Streamlit principal para el Trabajo Autónomo Unidad VI (CRITIC + 3 Ponderaciones + Super Planilla)."""
+    """Interfaz Streamlit para el Trabajo Autónomo Unidad VI (CRITIC + 3 Ponderaciones + Excel sobrio)."""
     st.markdown(
-        "<div class='sec-header'>UNIDAD VI — TRABAJO AUTÓNOMO: ÍNDICE DE DESARROLLO (2017–2024), 3 PONDERACIONES Y MÉTODO CRITIC</div>",
+        "<div class='sec-header'>UNIDAD VI — TRABAJO AUTÓNOMO: ÍNDICE DE DESARROLLO (2017–2024), 3 PONDERACIONES Y CRITIC</div>",
         unsafe_allow_html=True,
     )
     st.markdown(
-        "Construye y audita tu **Índice de Desarrollo Territorial 2017–2024** cumpliendo 100% la pauta oficial "
-        "(**≥4 dimensiones**, **≥2 variables/dimensión**, **≥10 variables**, **Mín–Máx base 2017**, "
-        "**3 ponderaciones: Iguales, Justificadas y CRITIC**, y **Disparidad + Convergencia**), "
-        "y exporta tu **Super Planilla Excel con fórmulas vivas** + **código `.Rmd` listo para RStudio**."
+        "Construye el **Índice de Desarrollo Territorial 2017–2024** siguiendo la pauta de la Unidad VI "
+        "(≥4 dimensiones, ≥2 variables por dimensión, ≥10 variables, normalización Mín–Máx base 2017, "
+        "3 métodos de ponderación y análisis de disparidad y convergencia) con exportación sobria a Excel y R."
     )
 
     c_src1, c_src2 = st.columns([1.4, 1.2])
     with c_src1:
         fuente = st.radio(
-            "1. Selecciona la base de trabajo:",
+            "1. Base de datos:",
             [
                 "33 Comunas Región del Biobío (Plantilla SII + SINIM/CASEN editable)",
                 "Subir mi propio Excel (.xlsx con hojas Config, 2017 y 2024)",
@@ -1339,21 +1343,28 @@ def renderizar_trabajo_autonomo_critic():
                 type=["xlsx"],
                 key="u6_ta_uploader",
             )
+        escala_sel = st.radio(
+            "Escala del índice en tablas y Excel:",
+            ["0 a 100 (formato clase)", "0 a 1 (estándar)"],
+            horizontal=True,
+            key="u6_ta_escala",
+        )
+        escala_100 = "100" in escala_sel
         recortar_24 = st.checkbox(
             "Recortar valores normalizados 2024 al rango [0, 1] (opcional)",
             value=False,
-            help="Si está desmarcado (recomendado), 2024 usa estrictamente el Mín-Máx de 2017 permitiendo valores >1 si una comuna superó el máximo de 2017.",
+            help="Desmarcado = fórmula exacta del curso (anclada al Mín-Máx de 2017, permitiendo valores >1 o <0 en 2024).",
             key="u6_ta_clip24",
         )
 
-    titulo_reg = "Región del Biobío (33 comunas)"
+    titulo_reg = "Región del Biobío"
     df17_base, df24_base, meta_base, sii_ok = _datos_default_biobio_33()
 
     if "Subir mi propio" in fuente:
         st.download_button(
-            "Descargar Plantilla Base (.xlsx) para pegar tus datos SINIM / CASEN / SII",
+            "Descargar plantilla base (.xlsx) para pegar datos SINIM / CASEN / SII",
             data=generar_plantilla_entrada_excel(df17_base, df24_base, meta_base),
-            file_name="Plantilla_Entrada_CRITIC_Biobio_2017_2024.xlsx",
+            file_name="Plantilla_Entrada_Biobio_2017_2024.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             use_container_width=True,
         )
@@ -1375,28 +1386,28 @@ def renderizar_trabajo_autonomo_critic():
                 df17_base = df17_base.rename(columns={df17_base.columns[0]: "Territorio"})
                 df24_base = df24_base.rename(columns={df24_base.columns[0]: "Territorio"})
                 titulo_reg = archivo_up.name.replace(".xlsx", "")
-                st.success(f"Archivo `{archivo_up.name}` cargado correctamente ({len(df17_base)} territorios).")
+                st.success(f"Archivo `{archivo_up.name}` cargado ({len(df17_base)} territorios).")
             except Exception as exc:
                 st.error(f"Error al leer el archivo subido (verifica hojas '2017', '2024' y 'Config'): {exc}")
                 return
         else:
-            st.info("Descarga la plantilla de arriba, pega tus datos reales de SINIM/CASEN/SII y súbela aquí, o usa el modo editable directo.")
+            st.info("Descarga la plantilla, pega tus datos de SINIM/CASEN/SII y súbela aquí, o usa la base editable del Biobío.")
             return
     elif "Caso Oficial Cátedra" in fuente:
         c17, c24, cmeta = _datos_caso_catedra_16()
         if c17 is not None:
             df17_base, df24_base, meta_base = c17, c24, cmeta
-            titulo_reg = "16 Regiones de Chile (Caso Cátedra UV)"
+            titulo_reg = "16 Regiones (Caso Cátedra)"
         else:
             st.warning("No se encontró `01_Caso_CRITIC_Completo_2017_2024.xlsx` en el repositorio; usando base Biobío.")
     else:
         if sii_ok:
-            st.success("Dimensión Economía cargada con datos reales del SII (2017 y 2024) y Censo INE. Edita Educación, Salud y Vivienda abajo o sube tu Excel.")
+            st.success("Dimensión Economía cargada con datos reales SII (2017 y 2024) y Censo INE. Edita las demás dimensiones abajo o sube tu Excel.")
         else:
-            st.info("Plantilla de 33 comunas del Biobío activa en modo editable (puedes editar directo en las tablas o descargar la plantilla Excel).")
+            st.info("Base de 33 comunas del Biobío activa en modo editable.")
 
-    with st.expander("2. Configurar Dimensiones, Orientación (+ / -) y Editar Datos 2017 / 2024", expanded=False):
-        t_ed1, t_ed2, t_ed3 = st.tabs(["A. Variables y Orientación (+/-)", "B. Base Bruta 2017", "C. Base Bruta 2024"])
+    with st.expander("2. Configurar dimensiones, orientación (+ / -) y editar datos 2017 / 2024", expanded=False):
+        t_ed1, t_ed2, t_ed3 = st.tabs(["A. Variables y orientación", "B. Base 2017", "C. Base 2024"])
         with t_ed1:
             meta_edit = st.data_editor(meta_base, num_rows="dynamic", use_container_width=True, key=f"u6_meta_{titulo_reg}")
         with t_ed2:
@@ -1407,15 +1418,15 @@ def renderizar_trabajo_autonomo_critic():
     val = validar_rubrica_u6(df17_edit, df24_edit, meta_edit)
     dims_unicas = list(dict.fromkeys(val["meta_f"]["Dimension"].tolist()))
 
-    st.markdown("#### 3. Ponderaciones Justificadas (Escenario 2 de 3) y Validador de Rúbrica")
+    st.markdown("#### 3. Pesos justificados y verificación de pauta")
     col_val, col_just = st.columns([1.05, 1.25])
     with col_val:
         st.dataframe(val["df_checks"], use_container_width=True, hide_index=True)
         if val["pares_redundantes"]:
             pares_txt = ", ".join([f"{a}–{b} (r={r:.2f})" for a, b, r in val["pares_redundantes"]])
-            st.warning(f"Alerta de redundancia (Punto 2d): {pares_txt}")
+            st.warning(f"Posible redundancia entre variables (|r| > 0,90): {pares_txt}")
     with col_just:
-        st.caption("Define los pesos manuales justificados por dimensión (se normalizan automáticamente a 100%):")
+        st.caption("Define los pesos manuales justificados por dimensión (se normalizan a 100%):")
         pesos_just_in = {}
         cols_sl = st.columns(min(4, max(1, len(dims_unicas))))
         default_pct = round(100.0 / max(1, len(dims_unicas)), 1)
@@ -1430,8 +1441,8 @@ def renderizar_trabajo_autonomo_critic():
                     key=f"u6_pj_{titulo_reg}_{d_nom}",
                 )
         just_txt = st.text_input(
-            "Justificación teórica / territorial de los pesos manuales (se guarda en el Excel):",
-            value="Se prioriza la base económica y el capital humano/social según la Estrategia Regional de Desarrollo (ERD) del Biobío.",
+            "Justificación de los pesos manuales (opcional, se agrega como nota en el Excel):",
+            value="Se prioriza la actividad económica y el capital humano según los ejes de la Estrategia Regional de Desarrollo.",
             key=f"u6_jtxt_{titulo_reg}",
         )
 
@@ -1445,11 +1456,20 @@ def renderizar_trabajo_autonomo_critic():
         meta_vars=val["meta_f"],
         pesos_justificados=pesos_just_in,
         recortar_2024_01=recortar_24,
+        escala_100=escala_100,
     )
 
-    slug = _norm_txt(titulo_reg).replace(" ", "_").replace("(", "").replace(")", "")[:36]
-    nombre_xlsx = f"Super_Planilla_CRITIC_{slug}_2017_2024.xlsx"
-    nombre_rmd = f"Trabajo_Autonomo_CRITIC_{slug}_2017_2024.Rmd"
+    if calc["no_pos_critic_24"]:
+        st.warning(
+            f"Atención (Mín-Máx base 2017 sin recorte): **{len(calc['no_pos_critic_24'])} territorio(s)** "
+            f"resultaron con índice <= 0 en 2024 ({', '.join(calc['no_pos_critic_24'])}). "
+            "Al igual que en el ejemplo de clase, quedan excluidos de los cálculos con logaritmo `ln()` "
+            "(Sigma logarítmica y Beta), pero **sí se incluyen completos en Promedio, Desviación estándar y CV en niveles**."
+        )
+
+    slug = _norm_txt(titulo_reg).replace(" ", "_").replace("(", "").replace(")", "")[:32]
+    nombre_xlsx = f"Indice_Desarrollo_{slug}_2017_2024.xlsx"
+    nombre_rmd = f"Analisis_CRITIC_{slug}_2017_2024.Rmd"
 
     bytes_xlsx = compilar_super_planilla_critic_excel(calc, titulo_region=titulo_reg, justificacion_pesos=just_txt)
     txt_rmd = generar_rmd_trabajo_autonomo(calc, nombre_excel=nombre_xlsx, titulo_region=titulo_reg)
@@ -1457,7 +1477,7 @@ def renderizar_trabajo_autonomo_critic():
     cdl1, cdl2 = st.columns(2)
     with cdl1:
         st.download_button(
-            label="Descargar SUPER PLANILLA Excel (.xlsx — 7 Hojas con Fórmulas Vivas + Gráficos)",
+            label="Descargar Excel (.xlsx — 7 hojas con fórmulas, estilo sobrio de cátedra)",
             data=bytes_xlsx,
             file_name=nombre_xlsx,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1466,7 +1486,7 @@ def renderizar_trabajo_autonomo_critic():
         )
     with cdl2:
         st.download_button(
-            label="Descargar Código R Markdown Listo (.Rmd — Sincronizado con tu Excel)",
+            label="Descargar R Markdown (.Rmd — CRITIC + bloque REAT)",
             data=txt_rmd.encode("utf-8"),
             file_name=nombre_rmd,
             mime="text/plain",
@@ -1477,18 +1497,19 @@ def renderizar_trabajo_autonomo_critic():
     row_cr = calc["df_conv"][calc["df_conv"]["Metodo"] == "Método CRITIC"].iloc[0]
     top_dim = calc["df_pesos"].sort_values("Peso_CRITIC", ascending=False).iloc[0]
     lider_24 = calc["df_res"].sort_values("Rk24_CRITIC").iloc[0]
+    dec_k = 2 if escala_100 else 4
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Dimensión Mayor Peso CRITIC", f"{top_dim['Dimension']}", f"{top_dim['Peso_CRITIC']*100:.2f}%")
-    k2.metric("Líder Ranking 2024 (CRITIC)", f"{lider_24['Territorio']}", f"ID = {lider_24['ID24_CRITIC']:.4f}")
-    k3.metric("Convergencia Sigma (CRITIC)", f"{row_cr['Sigma_ln_2017']:.3f} → {row_cr['Sigma_ln_2024']:.3f}", row_cr["Conclusion_Sigma"])
-    k4.metric("Convergencia Beta (OLS, T=7)", f"β = {row_cr['Beta_OLS']:.4f}", f"R²={row_cr['R2_Beta']:.3f} | p={row_cr['p_valor_Beta']:.3f}")
+    k1.metric("Mayor peso CRITIC", f"{top_dim['Dimension']}", f"{top_dim['Peso_CRITIC']*100:.2f}%")
+    k2.metric("Líder 2024 (CRITIC)", f"{lider_24['Territorio']}", f"ID = {lider_24['ID24_CRITIC']:.{dec_k}f}")
+    k3.metric("CV en niveles (CRITIC)", f"{row_cr['CV_2017']:.4f} → {row_cr['CV_2024']:.4f}", row_cr["Conclusion_CV"])
+    k4.metric("Convergencia Beta (OLS)", f"β = {row_cr['Beta_OLS']:.4f}", f"R²={row_cr['R2_Beta']:.3f} | p={row_cr['p_valor_Beta']:.3f}")
 
     tab1, tab2, tab3, tab4 = st.tabs([
-        "1. Pesos CRITIC vs. Iguales vs. Justificados",
-        "2. Comparación de Rankings (3 Métodos)",
+        "1. Pesos (CRITIC, Iguales, Justificados)",
+        "2. Índices y Rankings Comparados",
         "3. Disparidad y Convergencia (2017 vs. 2024)",
-        "4. Vista Previa Hojas para_r (RStudio)",
+        "4. Tablas para_r (RStudio)",
     ])
 
     with tab1:
@@ -1505,7 +1526,7 @@ def renderizar_trabajo_autonomo_critic():
                 var_name="Método",
                 value_name="Peso (%)",
             )
-            fig_w = px.bar(df_melt, x="Dimension", y="Peso (%)", color="Método", barmode="group", title="Comparación de Pesos por Dimensión (%)")
+            fig_w = px.bar(df_melt, x="Dimension", y="Peso (%)", color="Método", barmode="group", title="Ponderaciones por dimensión (%)")
             st.plotly_chart(fig_w, use_container_width=True)
         with c_g2:
             fig_c = px.imshow(calc["corr_17"].round(3), text_auto=True, color_continuous_scale="RdBu_r", zmin=-1, zmax=1, title="Correlación de Pearson (2017)")
@@ -1514,24 +1535,10 @@ def renderizar_trabajo_autonomo_critic():
     with tab2:
         sp = calc["spearman"]
         st.info(
-            f"**Consistencia entre métodos (Correlación de Rangos de Spearman 2017):** "
-            f"Iguales vs. CRITIC = **{sp['2017_ig_vs_cr']:.4f}** | "
-            f"Justificados vs. CRITIC = **{sp['2017_ju_vs_cr']:.4f}** | "
-            f"2024 Iguales vs. CRITIC = **{sp['2024_ig_vs_cr']:.4f}**."
+            f"Correlación de rangos de Spearman (2017): Iguales vs. CRITIC = **{sp['2017_ig_vs_cr']:.4f}** | "
+            f"Justificados vs. CRITIC = **{sp['2017_ju_vs_cr']:.4f}** | 2024 Iguales vs. CRITIC = **{sp['2024_ig_vs_cr']:.4f}**."
         )
-        st.dataframe(calc["df_res"].sort_values("Rk24_CRITIC").round(4), use_container_width=True, hide_index=True)
-
-        df_top_plot = calc["df_res"].sort_values("ID24_CRITIC", ascending=True)
-        fig_rk = px.bar(
-            df_top_plot,
-            y="Territorio",
-            x=["ID24_Iguales", "ID24_Justif", "ID24_CRITIC"],
-            barmode="group",
-            orientation="h",
-            height=max(420, len(df_top_plot) * 22),
-            title="Índice de Desarrollo 2024 según los 3 Métodos de Ponderación",
-        )
-        st.plotly_chart(fig_rk, use_container_width=True)
+        st.dataframe(calc["df_res"].sort_values("Rk24_CRITIC").round(dec_k), use_container_width=True, hide_index=True)
 
     with tab3:
         st.dataframe(calc["df_conv"].round(4), use_container_width=True, hide_index=True)
@@ -1548,8 +1555,8 @@ def renderizar_trabajo_autonomo_critic():
                 x="ln_ID_2017",
                 y="g_anual",
                 text="Territorio",
-                title=f"Convergencia Beta Absoluta — Método CRITIC (β = {bd['beta']:.4f}, R² = {bd['r2']:.3f}, p = {bd['p_val']:.3f})",
-                labels={"ln_ID_2017": "ln(ID 2017)", "g_anual": "Tasa de Crecimiento Anual Media (T=7)"},
+                title=f"Convergencia Beta — Método CRITIC (β = {bd['beta']:.4f}, R² = {bd['r2']:.3f}, p = {bd['p_val']:.3f})",
+                labels={"ln_ID_2017": "ln(ID 2017)", "g_anual": "Tasa de crecimiento anual media (T=7)"},
             )
             fig_b.update_traces(textposition="top center")
             fig_b.add_trace(go.Scatter(x=df_sc["ln_ID_2017"], y=df_sc["OLS"], mode="lines", name="Ajuste OLS", line=dict(color="#DC2626", dash="dash")))
