@@ -1,0 +1,116 @@
+---
+title: "Índice de Desarrollo Territorial 2017–2024 (Región del Biobío)"
+output: html_notebook
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# Librerías
+```{r}
+library(readxl)
+library(REAT)
+library(ggplot2)
+```
+
+# Importar datos normalizados (hojas para_r y para_r_2024)
+```{r}
+ruta_excel <- "Indice_Desarrollo_region_del_biobio_2017_2024.xlsx"
+
+datos_2017 <- read_excel(ruta_excel, sheet = "para_r", range = "A1:E34")
+datos_2024 <- read_excel(ruta_excel, sheet = "para_r_2024", range = "A1:E34")
+
+dimensiones <- c("Economia", "Educacion", "Salud", "Vivienda")
+territorios <- trimws(datos_2017$regiones)
+
+X17 <- as.matrix(datos_2017[, dimensiones])
+X24 <- as.matrix(datos_2024[, dimensiones])
+rownames(X17) <- territorios
+rownames(X24) <- territorios
+dim(X17)
+```
+
+# Cálculo de ponderadores CRITIC (base 2017)
+```{r}
+desviaciones <- apply(X17, 2, sd)
+print(desviaciones)
+
+correlacion <- cor(X17, method = "pearson")
+print(round(correlacion, 3))
+
+sumatorias_correlaciones <- rowSums(1 - correlacion)
+C <- desviaciones * sumatorias_correlaciones
+ponderador <- C / sum(C)
+print(ponderador)
+```
+
+# Tres métodos de ponderación y comparación de rankings (2017 vs. 2024)
+```{r}
+w_iguales <- rep(1 / length(dimensiones), length(dimensiones))
+names(w_iguales) <- dimensiones
+
+w_justificados <- c(0.350000, 0.250000, 0.200000, 0.200000)
+names(w_justificados) <- dimensiones
+
+resultados <- data.frame(
+  Territorio = territorios,
+  ID17_Igual  = drop(X17 %*% w_iguales) * 100,
+  ID17_Justif = drop(X17 %*% w_justificados) * 100,
+  ID17_CRITIC = drop(X17 %*% ponderador) * 100,
+  ID24_Igual  = drop(X24 %*% w_iguales) * 100,
+  ID24_Justif = drop(X24 %*% w_justificados) * 100,
+  ID24_CRITIC = drop(X24 %*% ponderador) * 100
+)
+
+resultados$Rk17_Igual  <- rank(-resultados$ID17_Igual,  ties.method = "min")
+resultados$Rk17_Justif <- rank(-resultados$ID17_Justif, ties.method = "min")
+resultados$Rk17_CRITIC <- rank(-resultados$ID17_CRITIC, ties.method = "min")
+resultados$Rk24_CRITIC <- rank(-resultados$ID24_CRITIC, ties.method = "min")
+
+print(resultados[order(resultados$Rk24_CRITIC),
+                 c("Territorio", "ID17_CRITIC", "Rk17_CRITIC", "ID24_CRITIC", "Rk24_CRITIC", "Rk17_Igual", "Rk17_Justif")],
+      row.names = FALSE)
+
+cat("Correlación de Spearman 2017 (Iguales vs CRITIC):",
+    round(cor(resultados$ID17_Igual, resultados$ID17_CRITIC, method = "spearman"), 4), "\n")
+cat("Correlación de Spearman 2017 (Justificados vs CRITIC):",
+    round(cor(resultados$ID17_Justif, resultados$ID17_CRITIC, method = "spearman"), 4), "\n")
+```
+
+# Disparidad y convergencia (REAT: CV, Gini, Sigma y Beta)
+```{r}
+# Estadísticos en niveles (válidos incluso si algún territorio resulta <= 0 en 2024)
+cat("2017 -> Promedio:", round(mean(resultados$ID17_CRITIC), 2),
+    "| SD:", round(sd(resultados$ID17_CRITIC), 4),
+    "| CV:", round(sd(resultados$ID17_CRITIC) / mean(resultados$ID17_CRITIC), 4), "\n")
+cat("2024 -> Promedio:", round(mean(resultados$ID24_CRITIC), 2),
+    "| SD:", round(sd(resultados$ID24_CRITIC), 4),
+    "| CV:", round(sd(resultados$ID24_CRITIC) / mean(resultados$ID24_CRITIC), 4), "\n")
+
+# Gini y convergencia REAT (filtrando estrictamente valores positivos para logaritmos y Gini)
+pos <- subset(resultados, ID17_CRITIC > 0 & ID24_CRITIC > 0)
+cat("Territorios incluidos en Gini/Sigma/Beta:", nrow(pos), "de", nrow(resultados), "\n")
+
+gini(pos$ID17_CRITIC)
+gini(pos$ID24_CRITIC)
+
+sigmaconv(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024)
+sigmaconv(log(pos$ID17_CRITIC), 2017, log(pos$ID24_CRITIC), 2024)
+
+betaconv.ols(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024, conditions = NULL, print.results = TRUE)
+
+pos$ln_17 <- log(pos$ID17_CRITIC)
+pos$g_anual <- (log(pos$ID24_CRITIC) - log(pos$ID17_CRITIC)) / 7
+
+ggplot(pos, aes(x = ln_17, y = g_anual, label = Territorio)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed") +
+  geom_text(vjust = -0.6, size = 3, check_overlap = TRUE) +
+  labs(
+    title = "Convergencia Beta (2017–2024)",
+    x = "ln(ID 2017)",
+    y = "Tasa de crecimiento anual media (T = 7)"
+  ) +
+  theme_minimal()
+```
