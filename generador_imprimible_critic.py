@@ -175,7 +175,7 @@ def generar_pdf_imprimible_critic(
                     c.setFont(fn, font_size)
                     c.setFillColor(fg)
                     s_val = trunc_text(str(val), cw - 4, fn, font_size)
-                    ty = y_curr + (row_h - font_size) / 2.0 + 1.2
+                    ty = y_curr + max(1.0, (row_h - font_size) / 2.0 + 0.8)
                     if al == "L":
                         c.drawString(x + 2.5, ty, s_val)
                     elif al == "C":
@@ -389,7 +389,7 @@ def generar_pdf_imprimible_critic(
     hdr_h2 = 22.0
     tot_rows2 = len(rows_rk)
     rh2 = min(20.0, (y2 - M_B - hdr_h2 - 6.0) / max(tot_rows2, 1))
-    fs2 = 7.4 if tot_rows2 <= 22 else 6.8
+    fs2 = 7.4 if tot_rows2 <= 22 else (6.8 if tot_rows2 <= 38 else 5.8)
 
     draw_table(
         M_L, y2, cw_rk, hdr_rk, rows_rk,
