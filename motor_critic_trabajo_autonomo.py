@@ -998,7 +998,7 @@ def compilar_super_planilla_critic_excel(
 
     for k in range(n_d):
         col_l = get_column_letter(2 + k)
-        c1 = ws7.cell(row=r_sd, column=2 + k, value=f"=STDEV.S('para_r'!{col_l}$2:{col_l}${r_pr_fin})")
+        c1 = ws7.cell(row=r_sd, column=2 + k, value=f"=STDEV('para_r'!{col_l}$2:{col_l}${r_pr_fin})")
         c2 = ws7.cell(row=r_1mr, column=2 + k, value=f"={n_d}-SUM({col_l}${r_corr_ini}:{col_l}${r_corr_fin})")
         c3 = ws7.cell(row=r_cj, column=2 + k, value=f"={col_l}{r_sd}*{col_l}{r_1mr}")
         c4 = ws7.cell(row=r_w_cr, column=2 + k, value=f"={col_l}{r_cj}/SUM($B${r_cj}:${col_fin_d}${r_cj})")
@@ -1110,7 +1110,7 @@ def compilar_super_planilla_critic_excel(
 
     for ci in (2, 3, 4, 8, 9, 10, 15, 16, 17):
         cl = get_column_letter(ci)
-        c_sd = ws7.cell(row=r_sd_rk, column=ci, value=f"=STDEV.S({cl}{r_rk_ini}:{cl}{r_rk_fin})")
+        c_sd = ws7.cell(row=r_sd_rk, column=ci, value=f"=STDEV({cl}{r_rk_ini}:{cl}{r_rk_fin})")
         c_av = ws7.cell(row=r_avg_rk, column=ci, value=f"=AVERAGE({cl}{r_rk_ini}:{cl}{r_rk_fin})")
         c_cv = ws7.cell(row=r_cv_rk, column=ci, value=f"=IF({cl}{r_avg_rk}<>0,{cl}{r_sd_rk}/{cl}{r_avg_rk},0)")
         for cel, fmt_s in [(c_sd, fmt_id if ci <= 10 else "0.0000"), (c_av, fmt_id if ci <= 10 else "0.0000"), (c_cv, "0.0000")]:
@@ -1174,7 +1174,6 @@ def compilar_super_planilla_critic_excel(
             cel.alignment = Alignment(horizontal="right" if fmt_v != "@" else "left", vertical="center")
             cel.border = borde
 
-    ws7.freeze_panes = "B5"
     _autoajustar(ws7, min_w=11, max_w=22, col_a=24)
 
     buf = io.BytesIO()
