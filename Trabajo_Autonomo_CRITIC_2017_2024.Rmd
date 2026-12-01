@@ -1,0 +1,116 @@
+---
+title: "Trabajo Autónomo Unidad VI — Índice de Desarrollo Territorial (Región del Biobío (33 comunas), 2017–2024)"
+author: "Desarrollo y Gestión Territorial — Ingeniería Comercial ULagos"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# 1. Librerías y Carga de Datos
+```{r}
+library(readxl)
+library(ggplot2)
+library(ggcorrplot)
+
+ruta_excel <- "Super_Planilla_CRITIC_region_del_biobio_33_comunas_2017_2024.xlsx"
+
+# Matrices de dimensiones ya normalizadas [0,1] (Mín-Máx base 2017 aplicado a 2024)
+datos_2017 <- read_excel(ruta_excel, sheet = "para_r", range = "A1:E34")
+datos_2024 <- read_excel(ruta_excel, sheet = "para_r_2024", range = "A1:E34")
+
+dimensiones <- c("Economia", "Educacion", "Salud", "Vivienda")
+territorios <- trimws(datos_2017$regiones)
+
+X17 <- as.matrix(datos_2017[, dimensiones])
+X24 <- as.matrix(datos_2024[, dimensiones])
+rownames(X17) <- territorios
+rownames(X24) <- territorios
+dim(X17)
+```
+
+# 2. Ponderación Objetiva CRITIC (Diakoulaki et al., 1995)
+```{r}
+desviaciones <- apply(X17, 2, sd)
+correlacion <- cor(X17, method = "pearson")
+
+sumatorias_correlaciones <- rowSums(1 - correlacion)
+C <- desviaciones * sumatorias_correlaciones
+w_critic <- C / sum(C)
+
+w_iguales <- rep(1 / length(dimensiones), length(dimensiones))
+names(w_iguales) <- dimensiones
+
+w_justificados <- c(0.350000, 0.250000, 0.200000, 0.200000)
+names(w_justificados) <- dimensiones
+
+tabla_pesos <- data.frame(
+  Dimension = dimensiones,
+  SD_2017 = round(desviaciones, 4),
+  Conflicto_1_menos_r = round(sumatorias_correlaciones, 4),
+  Info_C = round(C, 4),
+  Peso_Iguales = round(w_iguales, 4),
+  Peso_Justificados = round(w_justificados, 4),
+  Peso_CRITIC = round(w_critic, 4)
+)
+print(tabla_pesos, row.names = FALSE)
+
+ggcorrplot(correlacion, type = "lower", lab = TRUE,
+           title = "Correlación entre Dimensiones — Región del Biobío (33 comunas) (2017)")
+```
+
+# 3. Comparación de los 3 Métodos y Rankings (2017 vs. 2024)
+```{r}
+df_res <- data.frame(
+  Territorio = territorios,
+  ID17_Iguales = drop(X17 %*% w_iguales),
+  ID17_Justif  = drop(X17 %*% w_justificados),
+  ID17_CRITIC  = drop(X17 %*% w_critic),
+  ID24_Iguales = drop(X24 %*% w_iguales),
+  ID24_Justif  = drop(X24 %*% w_justificados),
+  ID24_CRITIC  = drop(X24 %*% w_critic)
+)
+
+df_res$Rk17_Iguales <- rank(-df_res$ID17_Iguales, ties.method = "min")
+df_res$Rk17_Justif  <- rank(-df_res$ID17_Justif,  ties.method = "min")
+df_res$Rk17_CRITIC  <- rank(-df_res$ID17_CRITIC,  ties.method = "min")
+df_res$Rk24_CRITIC  <- rank(-df_res$ID24_CRITIC,  ties.method = "min")
+
+print(df_res[order(df_res$Rk24_CRITIC),
+             c("Territorio", "ID17_CRITIC", "Rk17_CRITIC", "ID24_CRITIC", "Rk24_CRITIC", "Rk17_Iguales", "Rk17_Justif")],
+      row.names = FALSE)
+
+cat("Correlación de Spearman 2017 (Iguales vs CRITIC):",
+    round(cor(df_res$ID17_Iguales, df_res$ID17_CRITIC, method = "spearman"), 4), "\n")
+cat("Correlación de Spearman 2017 (Justificados vs CRITIC):",
+    round(cor(df_res$ID17_Justif, df_res$ID17_CRITIC, method = "spearman"), 4), "\n")
+```
+
+# 4. Disparidad y Convergencia Sigma y Beta (2017 vs. 2024, T = 7 años)
+```{r}
+sub <- subset(df_res, ID17_CRITIC > 0 & ID24_CRITIC > 0)
+sub$ln_17 <- log(sub$ID17_CRITIC)
+sub$ln_24 <- log(sub$ID24_CRITIC)
+sub$g_anual <- (sub$ln_24 - sub$ln_17) / 7
+
+cat("Convergencia Sigma -> SD(ln ID17):", round(sd(sub$ln_17), 4),
+    "| SD(ln ID24):", round(sd(sub$ln_24), 4), "\n")
+cat("Coef. Variación    -> CV 2017:", round(sd(df_res$ID17_CRITIC) / mean(df_res$ID17_CRITIC), 4),
+    "| CV 2024:", round(sd(df_res$ID24_CRITIC) / mean(df_res$ID24_CRITIC), 4), "\n")
+
+modelo_beta <- lm(g_anual ~ ln_17, data = sub)
+summary(modelo_beta)
+
+ggplot(sub, aes(x = ln_17, y = g_anual, label = Territorio)) +
+  geom_point(color = "#1D4ED8", size = 2.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "#DC2626", linetype = "dashed") +
+  geom_text(vjust = -0.6, size = 2.8, check_overlap = TRUE) +
+  labs(
+    title = "Convergencia Beta del Índice de Desarrollo CRITIC (Región del Biobío (33 comunas), 2017–2024)",
+    x = "ln(ID 2017)",
+    y = "Tasa de Crecimiento Anual Media (T = 7 años)"
+  ) +
+  theme_minimal()
+```
