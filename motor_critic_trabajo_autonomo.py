@@ -68,83 +68,147 @@ def _theil_vector(vals: np.ndarray) -> float:
     return float(max(0.0, np.sum(ratios * np.log(ratios)) / n))
 
 
-def _datos_default_biobio_33():
+def _listar_regiones_disponibles():
     """
-    Esquema base de 4 dimensiones y 10 variables para las 33 comunas del Biobío (2017 y 2024).
-    Extrae ventas UF, empresas y trabajadores 2017/2024 desde el SII del repositorio + Censo INE
-    cuando el archivo existe; las otras dimensiones quedan como plantilla editable lista para SINIM/CASEN.
+    Detecta dinámicamente todas las regiones disponibles en la base nacional del SII
+    (ILPES GRUPO 10 29-10-2026.xlsx). Si no está presente localmente, ofrece las 4 regiones
+    precargadas del curso (Biobío, Los Lagos, Los Ríos y La Araucanía).
     """
-    comunas_biobio = [
-        ("Alto Biobío", 5923, 6016),
-        ("Antuco", 4073, 4373),
-        ("Arauco", 36257, 37163),
-        ("Cabrero", 28573, 31256),
-        ("Cañete", 34537, 34640),
-        ("Chiguayante", 85938, 85822),
-        ("Concepción", 223574, 230375),
-        ("Contulmo", 6031, 5905),
-        ("Coronel", 116262, 123648),
-        ("Curanilahue", 32288, 31119),
-        ("Florida", 10624, 12958),
-        ("Hualpén", 91773, 87731),
-        ("Hualqui", 24333, 25795),
-        ("Laja", 22389, 23706),
-        ("Lebu", 25522, 25246),
-        ("Los Álamos", 21035, 21950),
-        ("Los Ángeles", 202331, 219441),
-        ("Lota", 43535, 39980),
-        ("Mulchén", 29627, 29036),
-        ("Nacimiento", 26315, 26140),
-        ("Negrete", 9737, 10723),
-        ("Penco", 47367, 48971),
-        ("Quilaco", 3988, 4440),
-        ("Quilleco", 9587, 9700),
-        ("San Pedro de la Paz", 131808, 150992),
-        ("San Rosendo", 3412, 3575),
-        ("Santa Bárbara", 13773, 14075),
-        ("Santa Juana", 13749, 14947),
-        ("Talcahuano", 151749, 147322),
-        ("Tirúa", 10417, 10208),
-        ("Tomé", 54946, 56907),
-        ("Tucapel", 14134, 15729),
-        ("Yumbel", 21198, 23170),
-    ]
-
-    sii_ok = False
-    ventas_17, ventas_24 = {}, {}
-    emp_17, emp_24 = {}, {}
-    trab_17, trab_24 = {}, {}
-
     if os.path.exists(ARCHIVO_SII_REPO):
         try:
             import motor_sii_exportador as msii
             df_sii, meta = msii.cargar_base_nacional_sii(ARCHIVO_SII_REPO)
-            col_reg = meta["col_region"]
-            reg_bio = None
-            if col_reg:
-                for r in df_sii[col_reg].dropna().astype(str).unique():
-                    if "biob" in _norm_txt(r):
-                        reg_bio = r
+            col_reg = meta.get("col_region")
+            if col_reg and col_reg in df_sii.columns:
+                exclusiones = {"", "sin informacion", "sin información", "total", "nan", "none"}
+                regs = [
+                    r for r in sorted(df_sii[col_reg].dropna().astype(str).str.strip().unique().tolist())
+                    if _norm_txt(r) not in exclusiones
+                ]
+                if regs:
+                    return regs
+        except Exception:
+            pass
+    return [
+        "Región del Biobío",
+        "Región de Los Lagos",
+        "Región de Los Ríos",
+        "Región de La Araucanía",
+    ]
+
+
+def _datos_default_region(region_sel: str = "Región del Biobío"):
+    """
+    Construye el esquema base de 4 dimensiones y 10 variables para TODAS las comunas activas
+    de la región seleccionada (2017 y 2024):
+    - Dimensión Economía: datos reales SII (Ventas UF, Empresas y Trabajadores dependientes 2017/2024)
+      cruzados con población oficial INE (Censo 2017 desde 1_1_poblacion.xls y Censo 2024 disponible).
+    - Dimensiones Educación, Salud y Vivienda: plantilla editable determinística lista para reemplazar
+      con datos reales comunales (SINIM / CASEN / DEIS).
+    """
+    sii_ok = False
+    censo17_ok = False
+    censo24_ok = False
+    ventas_17, ventas_24 = {}, {}
+    emp_17, emp_24 = {}, {}
+    trab_17, trab_24 = {}, {}
+    comunas_sii = []
+    mapa_censo_17 = {}
+    mapa_censo_24 = {}
+
+    # 1. Leer SII nacional + Censo 2017 (346 comunas) + Censo 2024 desde motor_sii_exportador
+    try:
+        import motor_sii_exportador as msii
+        mapa_censo_17 = msii.cargar_poblacion_censo_2017_xls() or {}
+        mapa_censo_24 = dict(getattr(msii, "POBLACION_CENSO_2024", {}) or {})
+        if os.path.exists(ARCHIVO_SII_REPO):
+            df_sii, meta = msii.cargar_base_nacional_sii(ARCHIVO_SII_REPO)
+            col_reg = meta.get("col_region")
+            reg_match = None
+            if col_reg and col_reg in df_sii.columns:
+                target_norm = _norm_txt(region_sel)
+                for r in df_sii[col_reg].dropna().astype(str).str.strip().unique():
+                    rn = _norm_txt(r)
+                    if rn == target_norm or target_norm in rn or rn in target_norm:
+                        reg_match = r
                         break
-            if reg_bio:
+            if reg_match:
                 col_v = msii._buscar_columna(df_sii.columns, ["Ventas anuales en UF"])
                 col_e = msii._buscar_columna(df_sii.columns, ["Número de empresas", "Numero de empresas"])
                 col_t = msii._buscar_columna(df_sii.columns, ["Número de trabajadores dependientes informados", "Trabajadores ponderados"])
                 if col_v:
-                    v17_m, v24_m = msii.construir_matrices_region(df_sii, meta, reg_bio, 2017, 2024, col_v)
+                    v17_m, v24_m = msii.construir_matrices_region(df_sii, meta, reg_match, 2017, 2024, col_v)
+                    comunas_sii = sorted(list(v17_m.columns))
                     ventas_17 = {_norm_txt(k): float(v) for k, v in v17_m.sum(axis=0).items()}
                     ventas_24 = {_norm_txt(k): float(v) for k, v in v24_m.sum(axis=0).items()}
-                    sii_ok = len(ventas_17) >= 25
+                    sii_ok = len(comunas_sii) >= 2
                 if col_e:
-                    e17_m, e24_m = msii.construir_matrices_region(df_sii, meta, reg_bio, 2017, 2024, col_e)
+                    e17_m, e24_m = msii.construir_matrices_region(df_sii, meta, reg_match, 2017, 2024, col_e)
                     emp_17 = {_norm_txt(k): float(v) for k, v in e17_m.sum(axis=0).items()}
                     emp_24 = {_norm_txt(k): float(v) for k, v in e24_m.sum(axis=0).items()}
                 if col_t:
-                    t17_m, t24_m = msii.construir_matrices_region(df_sii, meta, reg_bio, 2017, 2024, col_t)
+                    t17_m, t24_m = msii.construir_matrices_region(df_sii, meta, reg_match, 2017, 2024, col_t)
                     trab_17 = {_norm_txt(k): float(v) for k, v in t17_m.sum(axis=0).items()}
                     trab_24 = {_norm_txt(k): float(v) for k, v in t24_m.sum(axis=0).items()}
+    except Exception:
+        sii_ok = False
+
+    # 2. Construir lista de (Comuna, Pob_2017, Pob_2024)
+    comunas_info = []
+    if comunas_sii:
+        n_m17, n_m24 = 0, 0
+        for com in comunas_sii:
+            k = _norm_txt(com)
+            info17 = mapa_censo_17.get(k)
+            p17 = int(info17["pob_2017"]) if (info17 and info17.get("pob_2017", 0) > 0) else None
+            p24 = int(mapa_censo_24[k]) if (k in mapa_censo_24 and mapa_censo_24[k] > 0) else None
+            if p17 is not None:
+                n_m17 += 1
+            if p24 is not None:
+                n_m24 += 1
+            if p17 is None and p24 is not None:
+                p17 = max(500, int(round(p24 * 0.96)))
+            elif p24 is None and p17 is not None:
+                p24 = p17
+            elif p17 is None and p24 is None:
+                p17, p24 = 15000, 15000
+            comunas_info.append((com, p17, p24))
+        censo17_ok = n_m17 >= max(1, int(len(comunas_sii) * 0.8))
+        censo24_ok = n_m24 >= max(1, int(len(comunas_sii) * 0.8))
+    else:
+        # Fallback sin archivo SII: usar las 4 regiones de motor_redes_territorio_ot o Biobío base
+        try:
+            from motor_redes_territorio_ot import obtener_poblacion_censos_control5
+            r_norm = _norm_txt(region_sel)
+            reg_key_ot = (
+                "Región del Biobío (33 comunas)" if "biob" in r_norm
+                else ("Región de Los Ríos (12 comunas)" if "rios" in r_norm
+                else ("Región de La Araucanía (32 comunas)" if "araucan" in r_norm
+                else "Región de Los Lagos (30 comunas)"))
+            )
+            df_ot = obtener_poblacion_censos_control5(reg_key_ot)
+            df_ot = df_ot.sort_values("Comuna").reset_index(drop=True)
+            for _, row_o in df_ot.iterrows():
+                comunas_info.append((str(row_o["Comuna"]), int(row_o["Censo_2017"]), int(row_o["Censo_2024"])))
+            censo17_ok = True
+            censo24_ok = True
         except Exception:
-            sii_ok = False
+            comunas_info = [
+                ("Alto Biobío", 5923, 6016), ("Antuco", 4073, 4373), ("Arauco", 36257, 37163),
+                ("Cabrero", 28573, 31256), ("Cañete", 34537, 34640), ("Chiguayante", 85938, 85822),
+                ("Concepción", 223574, 230375), ("Contulmo", 6031, 5905), ("Coronel", 116262, 123648),
+                ("Curanilahue", 32288, 31119), ("Florida", 10624, 12958), ("Hualpén", 91773, 87731),
+                ("Hualqui", 24333, 25795), ("Laja", 22389, 23706), ("Lebu", 25522, 25246),
+                ("Los Álamos", 21035, 21950), ("Los Ángeles", 202331, 219441), ("Lota", 43535, 39980),
+                ("Mulchén", 29627, 29036), ("Nacimiento", 26315, 26140), ("Negrete", 9737, 10723),
+                ("Penco", 47367, 48971), ("Quilaco", 3988, 4440), ("Quilleco", 9587, 9700),
+                ("San Pedro de la Paz", 131808, 150992), ("San Rosendo", 3412, 3575),
+                ("Santa Bárbara", 13773, 14075), ("Santa Juana", 13749, 14947),
+                ("Talcahuano", 151749, 147322), ("Tirúa", 10417, 10208), ("Tomé", 54946, 56907),
+                ("Tucapel", 14134, 15729), ("Yumbel", 21198, 23170),
+            ]
+            censo17_ok = True
+            censo24_ok = True
 
     meta_vars = pd.DataFrame([
         {"Variable": "Ventas_UF_pc",         "Dimension": "Economia",  "Orientacion": "+", "Fuente": "SII / INE (UF por habitante)"},
@@ -159,9 +223,10 @@ def _datos_default_biobio_33():
         {"Variable": "Pobreza_Ingresos_Pct", "Dimension": "Vivienda",  "Orientacion": "-", "Fuente": "CASEN / SAE (% pobreza por ingresos)"},
     ])
 
-    rng = np.random.default_rng(202612)
+    seed_reg = 202612 if "biob" in _norm_txt(region_sel) else (202600 + sum((i + 1) * ord(ch) for i, ch in enumerate(_norm_txt(region_sel))))
+    rng = np.random.default_rng(seed_reg)
     rows_17, rows_24 = [], []
-    for com, p17, p24 in comunas_biobio:
+    for com, p17, p24 in comunas_info:
         k = _norm_txt(com)
         urb = np.clip(np.log10(max(p24, 3000)) - 3.4, 0.0, 2.0)
 
@@ -222,7 +287,19 @@ def _datos_default_biobio_33():
             "Pobreza_Ingresos_Pct": pob24,
         })
 
-    return pd.DataFrame(rows_17), pd.DataFrame(rows_24), meta_vars, sii_ok
+    info_fuente = {
+        "sii_ok": sii_ok,
+        "censo17_ok": censo17_ok,
+        "censo24_ok": censo24_ok,
+        "n_comunas": len(comunas_info),
+    }
+    return pd.DataFrame(rows_17), pd.DataFrame(rows_24), meta_vars, info_fuente
+
+
+def _datos_default_biobio_33():
+    """Alias de compatibilidad retroactiva."""
+    df17, df24, meta, info = _datos_default_region("Región del Biobío")
+    return df17, df24, meta, info["sii_ok"]
 
 
 def _datos_caso_catedra_16():
@@ -1331,17 +1408,32 @@ def renderizar_trabajo_autonomo_critic():
         "3 métodos de ponderación y análisis de disparidad y convergencia) con exportación sobria a Excel y R."
     )
 
+    regiones_disp = _listar_regiones_disponibles()
+    idx_reg_def = 0
+    for i_r, r_nm in enumerate(regiones_disp):
+        if "biob" in _norm_txt(r_nm):
+            idx_reg_def = i_r
+            break
+
     c_src1, c_src2 = st.columns([1.4, 1.2])
     with c_src1:
         fuente = st.radio(
             "1. Base de datos:",
             [
-                "33 Comunas Región del Biobío (Plantilla SII + SINIM/CASEN editable)",
+                "Comunas por Región de Chile (SII 2017/2024 + Censo INE + Plantilla SINIM/CASEN)",
                 "Subir mi propio Excel (.xlsx con hojas Config, 2017 y 2024)",
                 "Caso Oficial Cátedra (16 Regiones × 7 Dimensiones — Verificación R)",
             ],
             key="u6_ta_fuente",
         )
+        region_sel = regiones_disp[idx_reg_def]
+        if "Caso Oficial Cátedra" not in fuente:
+            region_sel = st.selectbox(
+                "Región de estudio (para cargar comunas SII o generar plantilla):",
+                options=regiones_disp,
+                index=idx_reg_def,
+                key="u6_ta_region_sel",
+            )
     with c_src2:
         archivo_up = None
         if "Subir mi propio" in fuente:
@@ -1364,14 +1456,16 @@ def renderizar_trabajo_autonomo_critic():
             key="u6_ta_clip24",
         )
 
-    titulo_reg = "Región del Biobío"
-    df17_base, df24_base, meta_base, sii_ok = _datos_default_biobio_33()
+    titulo_reg = region_sel
+    df17_base, df24_base, meta_base, info_f = _datos_default_region(region_sel)
+    sii_ok = info_f["sii_ok"]
+    slug_reg_sel = _norm_txt(region_sel).replace(" ", "_")[:28]
 
     if "Subir mi propio" in fuente:
         st.download_button(
-            "Descargar plantilla base (.xlsx) para pegar datos SINIM / CASEN / SII",
+            f"Descargar plantilla base (.xlsx) — {region_sel} ({info_f['n_comunas']} comunas)",
             data=generar_plantilla_entrada_excel(df17_base, df24_base, meta_base),
-            file_name="Plantilla_Entrada_Biobio_2017_2024.xlsx",
+            file_name=f"Plantilla_Entrada_{slug_reg_sel}_2017_2024.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             use_container_width=True,
         )
@@ -1398,7 +1492,7 @@ def renderizar_trabajo_autonomo_critic():
                 st.error(f"Error al leer el archivo subido (verifica hojas '2017', '2024' y 'Config'): {exc}")
                 return
         else:
-            st.info("Descarga la plantilla, pega tus datos de SINIM/CASEN/SII y súbela aquí, o usa la base editable del Biobío.")
+            st.info(f"Descarga la plantilla de {region_sel}, pega tus datos de SINIM/CASEN/SII y súbela aquí, o vuelve a la opción 1 para editar directo.")
             return
     elif "Caso Oficial Cátedra" in fuente:
         c17, c24, cmeta = _datos_caso_catedra_16()
@@ -1406,12 +1500,16 @@ def renderizar_trabajo_autonomo_critic():
             df17_base, df24_base, meta_base = c17, c24, cmeta
             titulo_reg = "16 Regiones (Caso Cátedra)"
         else:
-            st.warning("No se encontró `01_Caso_CRITIC_Completo_2017_2024.xlsx` en el repositorio; usando base Biobío.")
+            st.warning("No se encontró `01_Caso_CRITIC_Completo_2017_2024.xlsx` en el repositorio; usando la región seleccionada.")
     else:
+        pob_txt = "Censo 2017 y 2024 INE" if (info_f["censo17_ok"] and info_f["censo24_ok"]) else ("Censo 2017 INE" if info_f["censo17_ok"] else "población referencial")
         if sii_ok:
-            st.success("Dimensión Economía cargada con datos reales SII (2017 y 2024) y Censo INE. Edita las demás dimensiones abajo o sube tu Excel.")
+            st.success(
+                f"**{region_sel} ({info_f['n_comunas']} comunas):** Dimensión Economía cargada con datos reales SII (2017 y 2024) y {pob_txt}. "
+                "Edita Educación, Salud y Vivienda abajo o sube tu propio Excel."
+            )
         else:
-            st.info("Base de 33 comunas del Biobío activa en modo editable.")
+            st.info(f"**{region_sel} ({info_f['n_comunas']} comunas):** Base comunal activa en modo editable.")
 
     with st.expander("2. Configurar dimensiones, orientación (+ / -) y editar datos 2017 / 2024", expanded=False):
         t_ed1, t_ed2, t_ed3 = st.tabs(["A. Variables y orientación", "B. Base 2017", "C. Base 2024"])
