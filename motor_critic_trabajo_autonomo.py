@@ -235,20 +235,26 @@ def _datos_caso_catedra_16():
     try:
         raw17 = pd.read_excel(ruta_ok, sheet_name="2017")
         raw24 = pd.read_excel(ruta_ok, sheet_name="2024")
-        var_names = [str(x).strip() for x in raw17.iloc[0, 1:17].tolist()]
-        df17 = raw17.iloc[1:17, 0:17].copy()
-        df17.columns = ["Territorio"] + var_names
-        df17["Territorio"] = df17["Territorio"].astype(str).str.strip()
-        for c in var_names:
-            df17[c] = pd.to_numeric(df17[c], errors="coerce").fillna(0.0)
-        df17 = df17.reset_index(drop=True)
 
-        df24 = raw24.iloc[:16, 0:17].copy()
-        df24.columns = ["Territorio"] + var_names
-        df24["Territorio"] = df24["Territorio"].astype(str).str.strip()
-        for c in var_names:
-            df24[c] = pd.to_numeric(df24[c], errors="coerce").fillna(0.0)
-        df24 = df24.reset_index(drop=True)
+        def _extraer_16_regiones(raw_df, var_cols=None):
+            # Detecta automáticamente si la fila 0 es encabezado secundario ("Territorio" / texto no numérico)
+            primera_celda = _norm_txt(raw_df.iloc[0, 0])
+            primera_num = pd.to_numeric(raw_df.iloc[0, 1], errors="coerce")
+            start_idx = 1 if ("territorio" in primera_celda or "region" in primera_celda or pd.isna(primera_num)) else 0
+            if var_cols is None:
+                if start_idx == 1:
+                    var_cols = [str(x).strip() for x in raw_df.iloc[0, 1:17].tolist()]
+                else:
+                    var_cols = [str(x).strip() for x in raw_df.columns[1:17].tolist()]
+            sub = raw_df.iloc[start_idx:start_idx + 16, 0:17].copy()
+            sub.columns = ["Territorio"] + var_cols
+            sub["Territorio"] = sub["Territorio"].astype(str).str.strip()
+            for c in var_cols:
+                sub[c] = pd.to_numeric(sub[c], errors="coerce").fillna(0.0)
+            return sub.reset_index(drop=True), var_cols
+
+        df17, var_names = _extraer_16_regiones(raw17, None)
+        df24, _ = _extraer_16_regiones(raw24, var_names)
 
         dim_map = [
             "Vivienda", "Vivienda",
@@ -1291,8 +1297,8 @@ cat("Territorios incluidos en Gini/Sigma/Beta:", nrow(pos), "de", nrow(resultado
 gini(pos$ID17_CRITIC)
 gini(pos$ID24_CRITIC)
 
-sigmaconv(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024)
-sigmaconv(log(pos$ID17_CRITIC), 2017, log(pos$ID24_CRITIC), 2024)
+print(sigmaconv(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024))
+print(sigmaconv(log(pos$ID17_CRITIC), 2017, log(pos$ID24_CRITIC), 2024))
 
 betaconv.ols(pos$ID17_CRITIC, 2017, pos$ID24_CRITIC, 2024, conditions = NULL, print.results = TRUE)
 
