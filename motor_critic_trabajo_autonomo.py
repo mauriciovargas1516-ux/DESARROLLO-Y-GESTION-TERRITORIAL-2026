@@ -1476,30 +1476,68 @@ def renderizar_trabajo_autonomo_critic():
 
     slug = _norm_txt(titulo_reg).replace(" ", "_").replace("(", "").replace(")", "")[:32]
     nombre_xlsx = f"Indice_Desarrollo_{slug}_2017_2024.xlsx"
+    nombre_pdf = f"Indice_Desarrollo_{slug}_2017_2024.pdf"
     nombre_rmd = f"Analisis_CRITIC_{slug}_2017_2024.Rmd"
 
     bytes_xlsx = compilar_super_planilla_critic_excel(calc, titulo_region=titulo_reg, justificacion_pesos=just_txt)
     txt_rmd = generar_rmd_trabajo_autonomo(calc, nombre_excel=nombre_xlsx, titulo_region=titulo_reg)
 
-    cdl1, cdl2 = st.columns(2)
-    with cdl1:
-        st.download_button(
-            label="Descargar Excel (.xlsx — 7 hojas con fórmulas, estilo sobrio de cátedra)",
-            data=bytes_xlsx,
-            file_name=nombre_xlsx,
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True,
-            key="btn_dl_super_planilla_critic",
-        )
-    with cdl2:
-        st.download_button(
-            label="Descargar R Markdown (.Rmd — CRITIC + bloque REAT)",
-            data=txt_rmd.encode("utf-8"),
-            file_name=nombre_rmd,
-            mime="text/plain",
-            use_container_width=True,
-            key="btn_dl_rmd_critic_ta",
-        )
+    bytes_pdf = None
+    try:
+        from generador_imprimible_critic import generar_pdf_imprimible_critic
+        bytes_pdf = generar_pdf_imprimible_critic(calc=calc, titulo_region=titulo_reg)
+    except Exception:
+        bytes_pdf = None
+
+    if bytes_pdf is not None:
+        cdl1, cdl2, cdl3 = st.columns(3)
+        with cdl1:
+            st.download_button(
+                label="Descargar Excel (.xlsx — 7 hojas con fórmulas)",
+                data=bytes_xlsx,
+                file_name=nombre_xlsx,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                key="btn_dl_super_planilla_critic",
+            )
+        with cdl2:
+            st.download_button(
+                label="Descargar PDF Imprimible (.pdf — Solo valores)",
+                data=bytes_pdf,
+                file_name=nombre_pdf,
+                mime="application/pdf",
+                use_container_width=True,
+                key="btn_dl_pdf_imprimible_critic",
+            )
+        with cdl3:
+            st.download_button(
+                label="Descargar R Markdown (.Rmd — CRITIC + REAT)",
+                data=txt_rmd.encode("utf-8"),
+                file_name=nombre_rmd,
+                mime="text/plain",
+                use_container_width=True,
+                key="btn_dl_rmd_critic_ta",
+            )
+    else:
+        cdl1, cdl2 = st.columns(2)
+        with cdl1:
+            st.download_button(
+                label="Descargar Excel (.xlsx — 7 hojas con fórmulas, estilo sobrio de cátedra)",
+                data=bytes_xlsx,
+                file_name=nombre_xlsx,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                key="btn_dl_super_planilla_critic",
+            )
+        with cdl2:
+            st.download_button(
+                label="Descargar R Markdown (.Rmd — CRITIC + bloque REAT)",
+                data=txt_rmd.encode("utf-8"),
+                file_name=nombre_rmd,
+                mime="text/plain",
+                use_container_width=True,
+                key="btn_dl_rmd_critic_ta",
+            )
 
     row_cr = calc["df_conv"][calc["df_conv"]["Metodo"] == "Método CRITIC"].iloc[0]
     top_dim = calc["df_pesos"].sort_values("Peso_CRITIC", ascending=False).iloc[0]
