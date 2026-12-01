@@ -23,6 +23,11 @@ try:
 except Exception:
     renderizar_laboratorio_fluido_territorial = None
 
+try:
+    from motor_critic_trabajo_autonomo import renderizar_trabajo_autonomo_critic
+except Exception:
+    renderizar_trabajo_autonomo_critic = None
+
 
 ARCHIVO_EXCEL_REPO = "ILPES GRUPO 10 29-10-2026.xlsx"
 ARCHIVO_PDF_CUESTIONARIO = "cuestionario_entrevista.pdf"
@@ -220,6 +225,7 @@ def main():
                     "3. Motor SII / ILPES / REAT y OT (Excel)",
                     "4. Laboratorio Cátedra (PIB, TAREA, Markov)",
                     "5. Terreno, Redes y Controles 2, 4 y 5",
+                    "6. Trabajo Autónomo U.VI: CRITIC y 3 Ponderaciones (2017–2024)",
                 ])
 
             vista_activa = st.radio(
@@ -272,6 +278,11 @@ def main():
         renderizar_laboratorio_catedra()
     elif vista_activa.startswith("5."):
         _render_vista_terreno_y_controles()
+    elif vista_activa.startswith("6."):
+        if callable(renderizar_trabajo_autonomo_critic):
+            renderizar_trabajo_autonomo_critic()
+        else:
+            st.warning("Verifica que 'motor_critic_trabajo_autonomo.py' esté en la raíz del repositorio.")
 
 
 if __name__ == "__main__":
