@@ -1,0 +1,401 @@
+{
+  "repo": "DESARROLLO-Y-GESTION-TERRITORIAL-2026",
+  "curso": "[2026-2SEM] Desarrollo y Gestión Territorial",
+  "carpeta": "apuntes_moodle",
+  "total_archivos": 38,
+  "resumen_ra": {
+    "General": 1,
+    "RA1": 20,
+    "RA2": 17
+  },
+  "por_ra": {
+    "General": [
+      "Autoresas.pdf"
+    ],
+    "RA1": [
+      "00 Datos Base.xlsx",
+      "01 Desarrollo y Crecimiento Económico.pdf",
+      "02 SILVA 2005 Desarrollo económico local y competitividad territorial.pdf",
+      "02 Técnicas de Análisis.pdf",
+      "2021 Mancilla Soza Ferrada EDU 1872-8563-1-PB.pdf",
+      "A smith.pdf",
+      "CLASE Ejemplos_Lorenz_Gini_Theil_Convergencia.xlsx",
+      "Ejemplo 1 TE.xlsx",
+      "Ejemplo REAT 2026.rmd",
+      "Figueroa_et_al 2003.pdf",
+      "La_teoria_de_la_localizacion.pdf",
+      "LECTURA TEORIA DE CRECIMIENTO TESIS DOCTORAL pena.pdf",
+      "Liceos.xlsx",
+      "LIRA Técnicas de análisis regional MANUAL59.pdf",
+      "PIB REGIONAL.xlsx",
+      "POBLACION.xlsx",
+      "Riuelme et al 11 paginas.pdf",
+      "Unidad 3. Concentración.pdf",
+      "Unidad 3. Disparidades y Convergencia V1.pdf",
+      "Unidad Actividad_mapa.pdf"
+    ],
+    "RA2": [
+      "01 Caso_CRITIC_ejemplo_UV.xlsx",
+      "04 SPL.pdf",
+      "06 OT 2024.pdf",
+      "20210827 MIPE y Ecosistema en Los Lagos.pdf",
+      "20261124 CRITIC corregido UV.rmd",
+      "ACTIVIDAD INDICES DE DESARROLLO.pdf",
+      "CEPAL CADENAS DE VALOR S1601085_es.pdf",
+      "Datos.xlsx",
+      "DINI 2010. Competitividad_redes_empresas_y_cooperacion_empresarial.pdf",
+      "Ejemplo Matriz Rondinelli OT.xlsx",
+      "INSTRUCCIONES UCINET.pdf",
+      "SUBDERE articles-83896_recurso_1_1.pdf",
+      "UCINET.v6.232-SHOCK.zip",
+      "Unidad 4 Cadenas de Valor.pdf",
+      "Unidad 5. Ordenamiento Territorial.pdf",
+      "Unidad 5. Redes y Cadena de Valor.dcx.pdf",
+      "Unidad 6 Ponderar indice de desarrollo.pdf"
+    ]
+  },
+  "archivos": [
+    {
+      "archivo": "Autoresas.pdf",
+      "ra": "General",
+      "ra_motivo": "keyword_general",
+      "modulo": "II. Espacio geográfico y economía.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
+      "ruta_repo": "apuntes_moodle/Autoresas.pdf"
+    },
+    {
+      "archivo": "00 Datos Base.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/00 Datos Base.xlsx"
+    },
+    {
+      "archivo": "01 Desarrollo y Crecimiento Económico.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/01 Desarrollo y Crecimiento Económico.pdf"
+    },
+    {
+      "archivo": "02 SILVA 2005 Desarrollo económico local y competitividad territorial.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/02 SILVA 2005 Desarrollo económico local y competitividad territorial.pdf"
+    },
+    {
+      "archivo": "02 Técnicas de Análisis.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/02 Técnicas de Análisis.pdf"
+    },
+    {
+      "archivo": "2021 Mancilla Soza Ferrada EDU 1872-8563-1-PB.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/2021 Mancilla Soza Ferrada EDU 1872-8563-1-PB.pdf"
+    },
+    {
+      "archivo": "A smith.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/A smith.pdf"
+    },
+    {
+      "archivo": "CLASE Ejemplos_Lorenz_Gini_Theil_Convergencia.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/CLASE Ejemplos_Lorenz_Gini_Theil_Convergencia.xlsx"
+    },
+    {
+      "archivo": "Ejemplo 1 TE.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Ejemplo 1 TE.xlsx"
+    },
+    {
+      "archivo": "Ejemplo REAT 2026.rmd",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Ejemplo REAT 2026.rmd"
+    },
+    {
+      "archivo": "Figueroa_et_al 2003.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Figueroa_et_al 2003.pdf"
+    },
+    {
+      "archivo": "La_teoria_de_la_localizacion.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "II. Espacio geográfico y economía.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
+      "ruta_repo": "apuntes_moodle/La_teoria_de_la_localizacion.pdf"
+    },
+    {
+      "archivo": "LECTURA TEORIA DE CRECIMIENTO TESIS DOCTORAL pena.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/LECTURA TEORIA DE CRECIMIENTO TESIS DOCTORAL pena.pdf"
+    },
+    {
+      "archivo": "Liceos.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "II. Espacio geográfico y economía.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
+      "ruta_repo": "apuntes_moodle/Liceos.xlsx"
+    },
+    {
+      "archivo": "LIRA Técnicas de análisis regional MANUAL59.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/LIRA Técnicas de análisis regional MANUAL59.pdf"
+    },
+    {
+      "archivo": "PIB REGIONAL.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/PIB REGIONAL.xlsx"
+    },
+    {
+      "archivo": "POBLACION.xlsx",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "I. Crecimiento económico de los territorios.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
+      "ruta_repo": "apuntes_moodle/POBLACION.xlsx"
+    },
+    {
+      "archivo": "Riuelme et al 11 paginas.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Riuelme et al 11 paginas.pdf"
+    },
+    {
+      "archivo": "Unidad 3. Concentración.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Unidad 3. Concentración.pdf"
+    },
+    {
+      "archivo": "Unidad 3. Disparidades y Convergencia V1.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "III. Disparidades territoriales, Convergencia",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
+      "ruta_repo": "apuntes_moodle/Unidad 3. Disparidades y Convergencia V1.pdf"
+    },
+    {
+      "archivo": "Unidad Actividad_mapa.pdf",
+      "ra": "RA1",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "II. Espacio geográfico y economía.",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
+      "ruta_repo": "apuntes_moodle/Unidad Actividad_mapa.pdf"
+    },
+    {
+      "archivo": "01 Caso_CRITIC_ejemplo_UV.xlsx",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "VI. Indicadores de Desarrollo",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
+      "ruta_repo": "apuntes_moodle/01 Caso_CRITIC_ejemplo_UV.xlsx"
+    },
+    {
+      "archivo": "04 SPL.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/04 SPL.pdf"
+    },
+    {
+      "archivo": "06 OT 2024.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "V Ordenamiento Territorial",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
+      "ruta_repo": "apuntes_moodle/06 OT 2024.pdf"
+    },
+    {
+      "archivo": "20210827 MIPE y Ecosistema en Los Lagos.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/20210827 MIPE y Ecosistema en Los Lagos.pdf"
+    },
+    {
+      "archivo": "20261124 CRITIC corregido UV.rmd",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "VI. Indicadores de Desarrollo",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
+      "ruta_repo": "apuntes_moodle/20261124 CRITIC corregido UV.rmd"
+    },
+    {
+      "archivo": "ACTIVIDAD INDICES DE DESARROLLO.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "VI. Indicadores de Desarrollo",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
+      "ruta_repo": "apuntes_moodle/ACTIVIDAD INDICES DE DESARROLLO.pdf"
+    },
+    {
+      "archivo": "CEPAL CADENAS DE VALOR S1601085_es.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/CEPAL CADENAS DE VALOR S1601085_es.pdf"
+    },
+    {
+      "archivo": "Datos.xlsx",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/Datos.xlsx"
+    },
+    {
+      "archivo": "DINI 2010. Competitividad_redes_empresas_y_cooperacion_empresarial.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/DINI 2010. Competitividad_redes_empresas_y_cooperacion_empresarial.pdf"
+    },
+    {
+      "archivo": "Ejemplo Matriz Rondinelli OT.xlsx",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "V Ordenamiento Territorial",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
+      "ruta_repo": "apuntes_moodle/Ejemplo Matriz Rondinelli OT.xlsx"
+    },
+    {
+      "archivo": "INSTRUCCIONES UCINET.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/INSTRUCCIONES UCINET.pdf"
+    },
+    {
+      "archivo": "SUBDERE articles-83896_recurso_1_1.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "V Ordenamiento Territorial",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
+      "ruta_repo": "apuntes_moodle/SUBDERE articles-83896_recurso_1_1.pdf"
+    },
+    {
+      "archivo": "UCINET.v6.232-SHOCK.zip",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/UCINET.v6.232-SHOCK.zip"
+    },
+    {
+      "archivo": "Unidad 4 Cadenas de Valor.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/Unidad 4 Cadenas de Valor.pdf"
+    },
+    {
+      "archivo": "Unidad 5. Ordenamiento Territorial.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "V Ordenamiento Territorial",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
+      "ruta_repo": "apuntes_moodle/Unidad 5. Ordenamiento Territorial.pdf"
+    },
+    {
+      "archivo": "Unidad 5. Redes y Cadena de Valor.dcx.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
+      "ruta_repo": "apuntes_moodle/Unidad 5. Redes y Cadena de Valor.dcx.pdf"
+    },
+    {
+      "archivo": "Unidad 6 Ponderar indice de desarrollo.pdf",
+      "ra": "RA2",
+      "ra_motivo": "modulo_moodle",
+      "modulo": "VI. Indicadores de Desarrollo",
+      "ubicacion": "Pestaña del curso",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
+      "ruta_repo": "apuntes_moodle/Unidad 6 Ponderar indice de desarrollo.pdf"
+    }
+  ]
+}
