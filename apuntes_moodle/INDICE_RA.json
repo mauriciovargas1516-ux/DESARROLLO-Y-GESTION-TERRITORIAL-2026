@@ -8,6 +8,7 @@
     "RA1": 20,
     "RA2": 17
   },
+  "programa_ra_auto": {},
   "por_ra": {
     "General": [
       "Autoresas.pdf"
@@ -61,6 +62,9 @@
       "ra_motivo": "keyword_general",
       "modulo": "II. Espacio geográfico y economía.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 16,
+      "tamano": "3,4 MB",
+      "titulo_detectado": "Social",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
       "ruta_repo": "apuntes_moodle/Autoresas.pdf"
     },
@@ -70,6 +74,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "10 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/00 Datos Base.xlsx"
     },
@@ -79,6 +86,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 14,
+      "tamano": "1,6 MB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial INGECO - ULAGOS",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/01 Desarrollo y Crecimiento Económico.pdf"
     },
@@ -88,6 +98,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 20,
+      "tamano": "175 KB",
+      "titulo_detectado": "REVISTA DE LA CEPAL 85 • ABRIL 2005",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/02 SILVA 2005 Desarrollo económico local y competitividad territorial.pdf"
     },
@@ -97,6 +110,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 16,
+      "tamano": "982 KB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial INGECO- ULAGOS",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/02 Técnicas de Análisis.pdf"
     },
@@ -106,6 +122,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 44,
+      "tamano": "2,7 MB",
+      "titulo_detectado": "D.R. © 2021. Estudios Demográficos y Urbanos",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/2021 Mancilla Soza Ferrada EDU 1872-8563-1-PB.pdf"
     },
@@ -115,6 +134,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 55,
+      "tamano": "5,8 MB",
+      "titulo_detectado": "Smith, Adam - La riqueza de las naciones (Alianza) .pdf",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/A smith.pdf"
     },
@@ -124,6 +146,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "23 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/CLASE Ejemplos_Lorenz_Gini_Theil_Convergencia.xlsx"
     },
@@ -133,6 +158,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "9 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Ejemplo 1 TE.xlsx"
     },
@@ -142,6 +170,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "2 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Ejemplo REAT 2026.rmd"
     },
@@ -151,6 +182,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": 23,
+      "tamano": "142 KB",
+      "titulo_detectado": "©Investigaciones Regionales. 3 – Páginas 41 a 63",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Figueroa_et_al 2003.pdf"
     },
@@ -160,6 +194,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "II. Espacio geográfico y economía.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 73,
+      "tamano": "425 KB",
+      "titulo_detectado": "La teoría de la localización",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
       "ruta_repo": "apuntes_moodle/La_teoria_de_la_localizacion.pdf"
     },
@@ -169,6 +206,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 564,
+      "tamano": "5,6 MB",
+      "titulo_detectado": "TESIS DOCTORAL",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/LECTURA TEORIA DE CRECIMIENTO TESIS DOCTORAL pena.pdf"
     },
@@ -178,6 +218,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "II. Espacio geográfico y economía.",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "12 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
       "ruta_repo": "apuntes_moodle/Liceos.xlsx"
     },
@@ -187,6 +230,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 99,
+      "tamano": "990 KB",
+      "titulo_detectado": "Técnicas de análisis regional",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/LIRA Técnicas de análisis regional MANUAL59.pdf"
     },
@@ -196,6 +242,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "14 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/PIB REGIONAL.xlsx"
     },
@@ -205,6 +254,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "I. Crecimiento económico de los territorios.",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "11 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23016",
       "ruta_repo": "apuntes_moodle/POBLACION.xlsx"
     },
@@ -214,6 +266,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": 11,
+      "tamano": "634 KB",
+      "titulo_detectado": "ARTÍCULO DE INVESTIGACIÓN",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Riuelme et al 11 paginas.pdf"
     },
@@ -223,6 +278,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": 7,
+      "tamano": "397 KB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Unidad 3. Concentración.pdf"
     },
@@ -232,6 +290,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "III. Disparidades territoriales, Convergencia",
       "ubicacion": "Pestaña del curso",
+      "paginas": 17,
+      "tamano": "855 KB",
+      "titulo_detectado": "DESARROLLO Y GESTIÓN TERRITORIAL",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23017",
       "ruta_repo": "apuntes_moodle/Unidad 3. Disparidades y Convergencia V1.pdf"
     },
@@ -241,6 +302,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "II. Espacio geográfico y economía.",
       "ubicacion": "Pestaña del curso",
+      "paginas": 12,
+      "tamano": "540 KB",
+      "titulo_detectado": "DESARROLLO Y GESTIÓN TERRITORIAL",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
       "ruta_repo": "apuntes_moodle/Unidad Actividad_mapa.pdf"
     },
@@ -250,6 +314,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "VI. Indicadores de Desarrollo",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "29 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
       "ruta_repo": "apuntes_moodle/01 Caso_CRITIC_ejemplo_UV.xlsx"
     },
@@ -259,6 +326,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 14,
+      "tamano": "1,2 MB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial INGECO",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/04 SPL.pdf"
     },
@@ -268,6 +338,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "V Ordenamiento Territorial",
       "ubicacion": "Pestaña del curso",
+      "paginas": 20,
+      "tamano": "2,1 MB",
+      "titulo_detectado": "Economía y Gestión Regional",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
       "ruta_repo": "apuntes_moodle/06 OT 2024.pdf"
     },
@@ -277,6 +350,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 33,
+      "tamano": "4,0 MB",
+      "titulo_detectado": "Anexos",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/20210827 MIPE y Ecosistema en Los Lagos.pdf"
     },
@@ -286,6 +362,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "VI. Indicadores de Desarrollo",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "1 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
       "ruta_repo": "apuntes_moodle/20261124 CRITIC corregido UV.rmd"
     },
@@ -295,6 +374,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "VI. Indicadores de Desarrollo",
       "ubicacion": "Pestaña del curso",
+      "paginas": 1,
+      "tamano": "48 KB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
       "ruta_repo": "apuntes_moodle/ACTIVIDAD INDICES DE DESARROLLO.pdf"
     },
@@ -304,6 +386,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 114,
+      "tamano": "11,0 MB",
+      "titulo_detectado": "Ramón Padilla Pérez Nahuel Oddone",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/CEPAL CADENAS DE VALOR S1601085_es.pdf"
     },
@@ -313,6 +398,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "9 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/Datos.xlsx"
     },
@@ -322,6 +410,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 100,
+      "tamano": "2,4 MB",
+      "titulo_detectado": "Competitividad, redes de",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/DINI 2010. Competitividad_redes_empresas_y_cooperacion_empresarial.pdf"
     },
@@ -331,6 +422,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "V Ordenamiento Territorial",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "10 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
       "ruta_repo": "apuntes_moodle/Ejemplo Matriz Rondinelli OT.xlsx"
     },
@@ -340,6 +434,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 1,
+      "tamano": "217 KB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/INSTRUCCIONES UCINET.pdf"
     },
@@ -349,6 +446,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "V Ordenamiento Territorial",
       "ubicacion": "Pestaña del curso",
+      "paginas": 62,
+      "tamano": "7,7 MB",
+      "titulo_detectado": "Plan de Ordenamiento Territorial: Contenido y Procedimientos",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
       "ruta_repo": "apuntes_moodle/SUBDERE articles-83896_recurso_1_1.pdf"
     },
@@ -358,6 +458,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": null,
+      "tamano": "19,2 MB",
+      "titulo_detectado": "",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/UCINET.v6.232-SHOCK.zip"
     },
@@ -367,6 +470,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 13,
+      "tamano": "840 KB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/Unidad 4 Cadenas de Valor.pdf"
     },
@@ -376,6 +482,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "V Ordenamiento Territorial",
       "ubicacion": "Pestaña del curso",
+      "paginas": 1,
+      "tamano": "332 KB",
+      "titulo_detectado": "Unidad 5. Ordenamiento Territorial",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=36816",
       "ruta_repo": "apuntes_moodle/Unidad 5. Ordenamiento Territorial.pdf"
     },
@@ -385,6 +494,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "IV Sistemas productivos Locales y Cadenas de Valor",
       "ubicacion": "Pestaña del curso",
+      "paginas": 4,
+      "tamano": "294 KB",
+      "titulo_detectado": "Desarrollo y Gestión Territorial",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23018",
       "ruta_repo": "apuntes_moodle/Unidad 5. Redes y Cadena de Valor.dcx.pdf"
     },
@@ -394,6 +506,9 @@
       "ra_motivo": "modulo_moodle",
       "modulo": "VI. Indicadores de Desarrollo",
       "ubicacion": "Pestaña del curso",
+      "paginas": 4,
+      "tamano": "530 KB",
+      "titulo_detectado": "U L a g o s",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=42893",
       "ruta_repo": "apuntes_moodle/Unidad 6 Ponderar indice de desarrollo.pdf"
     }
