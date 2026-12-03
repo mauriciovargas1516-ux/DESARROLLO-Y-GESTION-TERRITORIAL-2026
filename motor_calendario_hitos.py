@@ -37,6 +37,14 @@ HITOS_2026 = [
         "temario": "Redes empresariales (Dini 2010), Cadenas de Valor (CEPAL) y UCINET."
     },
     {
+        "id": "dgt-c6",
+        "ramo": "territorial",
+        "ramo_label": "Desarrollo y Gestion Territorial",
+        "hito": "Control 6 (45 min) - Indices de Desarrollo, Convergencia y Figueroa & Herrero (2003)",
+        "fecha": "2026-12-04",
+        "temario": "Llevar 7 tablas limpias (sin anotaciones ni interpretaciones) + calculadora basica limpia. Vincular con Figueroa y Herrero (2003): pags. 47-49 (indice) y 43-44 / 53-55 (convergencia)."
+    },
+    {
         "id": "fin-ra3-t",
         "ramo": "finanzas",
         "ramo_label": "Finanzas Avanzadas",

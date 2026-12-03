@@ -1600,7 +1600,7 @@ def renderizar_trabajo_autonomo_critic():
             )
         with cdl2:
             st.download_button(
-                label="Descargar PDF Imprimible (.pdf — Solo valores)",
+                label="Descargar PDF Control 6 (.pdf — 7 hojas completas, solo valores)",
                 data=bytes_pdf,
                 file_name=nombre_pdf,
                 mime="application/pdf",
@@ -1648,11 +1648,12 @@ def renderizar_trabajo_autonomo_critic():
     k3.metric("CV en niveles (CRITIC)", f"{row_cr['CV_2017']:.4f} → {row_cr['CV_2024']:.4f}", row_cr["Conclusion_CV"])
     k4.metric("Convergencia Beta (OLS)", f"β = {row_cr['Beta_OLS']:.4f}", f"R²={row_cr['R2_Beta']:.3f} | p={row_cr['p_valor_Beta']:.3f}")
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "1. Pesos (CRITIC, Iguales, Justificados)",
         "2. Índices y Rankings Comparados",
         "3. Disparidad y Convergencia (2017 vs. 2024)",
         "4. Tablas para_r (RStudio)",
+        "5. Guía Control 6: Figueroa y Herrero (2003)",
     ])
 
     with tab1:
@@ -1713,3 +1714,95 @@ def renderizar_trabajo_autonomo_critic():
         with c_p2:
             st.markdown("**Hoja `para_r_2024` (Dimensiones 2024 — Base Mín-Máx 2017)**")
             st.dataframe(calc["dim24"].round(4), use_container_width=True, hide_index=True)
+
+    with tab5:
+        st.subheader("Guía Control 6 (45 min) — Vinculación en Vivo con Figueroa y Herrero (2003)")
+        st.error(
+            "Regla estricta del Control 6 (Prof. Claudio Mancilla): lleva tus **7 tablas numéricas ordenadas** "
+            "(el botón de PDF Control 6 de arriba ya genera las 7 hojas completas 100% numéricas) y **calculadora básica limpia**, "
+            "sin interpretaciones, respuestas redactadas ni anotaciones de ningún tipo."
+        )
+
+        lam_pct = float(row_cr["Lambda_anual"]) * 100.0
+        beta_v = float(row_cr["Beta_OLS"])
+        pval_v = float(row_cr["p_valor_Beta"])
+        hl_v = float(row_cr["Semivida_anios"]) if np.isfinite(row_cr["Semivida_anios"]) else None
+        sig_baja = float(row_cr["Sigma_ln_2024"]) < float(row_cr["Sigma_ln_2017"])
+        cv_baja = float(row_cr["CV_2024"]) < float(row_cr["CV_2017"])
+
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric(
+            "Tu velocidad λ vs. Paper",
+            f"{lam_pct:.2f}% anual" if beta_v < 0 else "Sin conv. β",
+            f"{(lam_pct - 0.97):+.2f} pp vs. 0,97% (Figueroa 2003)" if beta_v < 0 else "Paper: 0,97% anual",
+        )
+        c2.metric(
+            "Tu semivida vs. Paper",
+            f"{hl_v:.1f} años" if hl_v is not None else "No aplica",
+            "Paper: >70 años (p. 54)",
+        )
+        c3.metric(
+            "Regla β ⇒ σ (p. 44)",
+            "Consistente" if (beta_v < 0 and sig_baja) else ("Solo β (sin σ)" if beta_v < 0 else "Sin conv. β"),
+            f"σ: {row_cr['Sigma_ln_2017']:.3f} → {row_cr['Sigma_ln_2024']:.3f}",
+        )
+        c4.metric(
+            "Mayor peso CRITIC vs. ACP",
+            f"{top_dim['Dimension']} ({top_dim['Peso_CRITIC']*100:.1f}%)",
+            "Paper F1 Urbano: 38,2%/34,0%",
+        )
+
+        st.markdown("#### 1. Contraste automático: tus tablas activas vs. Figueroa y Herrero (2003)")
+        df_contraste = pd.DataFrame([
+            {
+                "Eje del Control 6": "Construcción del índice (págs. 47–49)",
+                "Figueroa y Herrero (2003) — 334 comunas (80s–90s)": "Enfoque multidimensional (4 áreas). ACP con rotación Varimax: 3 factores explican 79,2% (80s) y 74,8% (90s), ponderados por aporte a la varianza.",
+                f"Tus cálculos actuales ({titulo_reg})": f"{len(calc['dims_order'])} dimensiones y {len(calc['vars_list'])} variables normalizadas con Mín/Máx fijos de 2017. CRITIC da mayor peso objetivo a {top_dim['Dimension']} ({top_dim['Peso_CRITIC']*100:.2f}%).",
+            },
+            {
+                "Eje del Control 6": "Convergencia β (págs. 43 y 53–54)",
+                "Figueroa y Herrero (2003) — 334 comunas (80s–90s)": "r = -0,338; β = -0,00925 (t = -6,53; p = 0,0000; R² = 0,12). Velocidad = 0,97% anual (>70 años para cerrar mitad de la brecha).",
+                f"Tus cálculos actuales ({titulo_reg})": f"CRITIC: β = {beta_v:.4f} (p = {pval_v:.4f}; R² = {row_cr['R2_Beta']:.3f}); λ = {lam_pct:.2f}% anual" + (f" (semivida {hl_v:.1f} años)." if hl_v is not None else "."),
+            },
+            {
+                "Eje del Control 6": "Convergencia σ y disparidad (págs. 44 y 55)",
+                "Figueroa y Herrero (2003) — 334 comunas (80s–90s)": "β es condición NECESARIA pero NO SUFICIENTE para σ. Boxplots muestran leve baja de dispersión, pero colas extremas persisten (modelo dual: ~15% comunas = ~50% población).",
+                f"Tus cálculos actuales ({titulo_reg})": f"CV: {row_cr['CV_2017']:.4f} → {row_cr['CV_2024']:.4f} ({'baja' if cv_baja else 'sube'}); σ(ln): {row_cr['Sigma_ln_2017']:.4f} → {row_cr['Sigma_ln_2024']:.4f}; Gini: {row_cr['Gini_2017']:.4f} → {row_cr['Gini_2024']:.4f}. Líder 2024: {lider_24['Territorio']}.",
+            },
+            {
+                "Eje del Control 6": "Lentitud comunal y Política Pública (págs. 54–55)",
+                "Figueroa y Herrero (2003) — 334 comunas (80s–90s)": "Dos causas: (1) escala comunal visibiliza brechas ocultas en promedios regionales; (2) indicador compuesto cambia más lento que el PIB per cápita. Exige inversión estatal (FNDR) para frenar emigración juvenil.",
+                f"Tus cálculos actuales ({titulo_reg})": "Sirve para discutir la persistencia de rankings comunales aunque suba el promedio, y justificar políticas focalizadas en comunas rezagadas.",
+            },
+        ])
+        st.dataframe(df_contraste, use_container_width=True, hide_index=True)
+
+        col_c6_a, col_c6_b = st.columns([1.0, 1.35])
+        with col_c6_a:
+            st.markdown("#### 2. Checklist de impresión limpia (7 puntos del correo)")
+            chk_items = [
+                "1. Datos originales y normalizados (Hojas 1–4 del PDF)",
+                "2. Mínimos y máximos de referencia 2017 (Hoja 1 del PDF)",
+                "3. Índices por dimensión 2017 y 2024 (Hojas 2 y 4 del PDF)",
+                "4. Ponderadores de los 3 métodos (Hoja 5 del PDF)",
+                "5. Índices globales y rankings 2017–2024 (Hoja 6 del PDF)",
+                "6. Disparidad y convergencia + gráfico β (Hojas 5 y 7 del PDF)",
+                "7. Desv. estándar y correlaciones CRITIC (Hoja 5 del PDF)",
+                "8. Hojas 100% limpias (sin notas) + calculadora básica limpia",
+            ]
+            done_c6 = sum(st.checkbox(it, key=f"c6_chk_{i}") for i, it in enumerate(chk_items))
+            st.progress(done_c6 / len(chk_items), text=f"Listo para entrar al Control 6: {done_c6}/{len(chk_items)}")
+
+        with col_c6_b:
+            st.markdown("#### 3. Simulacro rápido (6 preguntas tipo Control 6 sin notas)")
+            pregs_c6 = [
+                ("1. ACP (págs. 47–49) vs. CRITIC y tus 3 métodos", "Ambos buscan pesos objetivos: el paper pondera 3 factores ACP por su varianza explicada (79,2% en 80s y 74,8% en 90s); CRITIC pondera directo cada dimensión multiplicando su desviación estándar por ∑(1 − r), premiando variabilidad y penalizando redundancia."),
+                ("2. Referencia Mín–Máx 2017 vs. comparabilidad temporal", "Anclar 2024 a los mínimos y máximos de 2017 mantiene una vara fija para medir avance real. Figueroa y Herrero usan la misma malla de variables en 80s y 90s verificando estabilidad factorial."),
+                ("3. Trampa clásica: Convergencia β vs. σ (pág. 44)", "Convergencia β (pendiente negativa) es condición NECESARIA pero NO SUFICIENTE para convergencia σ (reducción de desviación estándar/CV), pues shocks desiguales o cruces de ranking pueden impedir que baje la dispersión."),
+                ("4. ¿Por qué 0,97% anual (>70 años) en Figueroa y Herrero? (pág. 55)", "Por dos razones: trabajar a escala comunal (saca a la luz brechas que los promedios regionales esconden) y usar un índice compuesto multidimensional que evoluciona más lento que el PIB per cápita."),
+                ("5. Modelo dual (Cuadro 2, pág. 49) vs. tus rankings", "En el paper ~15% de las comunas (Niveles 1–2) concentran ~50% de la población con alta persistencia. Contrasta eso con tus líderes y rezagados en la Hoja 6 del PDF."),
+                ("6. Política pública aunque exista convergencia β (pág. 54)", "Una convergencia natural cercana al 1% anual no beneficia a la generación actual; se requiere inversión en capital físico/humano y FNDR focalizado para evitar despoblamiento y emigración juvenil."),
+            ]
+            for tit_q, pauta_q in pregs_c6:
+                with st.expander(tit_q):
+                    st.write(pauta_q)
