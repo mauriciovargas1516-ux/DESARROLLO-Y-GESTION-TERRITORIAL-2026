@@ -688,10 +688,10 @@ def compilar_super_planilla_critic_excel(
     n_d = len(dims_order)
 
     # Paleta sobria estándar de Excel (idéntica al estilo del ramo y motor_sii_exportador.py)
-    fill_hdr = PatternFill("solid", fgColor="D9D9D9")
-    fill_sub = PatternFill("solid", fgColor="EDEDED")
-    fill_tot = PatternFill("solid", fgColor="E2E2E2")
-    fill_soft = PatternFill("solid", fgColor="F2F2F2")
+    fill_hdr = PatternFill(fill_type=None)
+    fill_sub = PatternFill(fill_type=None)
+    fill_tot = PatternFill(fill_type=None)
+    fill_soft = PatternFill(fill_type=None)
 
     f_tit = Font(name="Calibri", size=11, bold=True, color="000000")
     f_note = Font(name="Calibri", size=10, italic=True, color="333333")
@@ -1267,7 +1267,7 @@ def compilar_super_planilla_critic_excel(
             (float(r_m["Gini_2024"]), "0.0000"),
             (f"=SLOPE(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["Beta_OLS"]), "0.0000"),
             (f"=RSQ(Q{r_rk_ini}:Q{r_rk_fin},O{r_rk_ini}:O{r_rk_fin})" if es_critic else float(r_m["R2_Beta"]), "0.0000"),
-            (f"{r_m['Conclusion_CV']} | {r_m['Conclusion_Beta']}{nota_ex}", "@"),
+            (f"{r_m['Conclusion_CV']}. {r_m['Conclusion_Beta']}{nota_ex}", "@"),
         ]
         for off_c, (val, fmt_v) in enumerate(vals_row, start=2):
             cel = ws7.cell(row=rr, column=off_c, value=val)
