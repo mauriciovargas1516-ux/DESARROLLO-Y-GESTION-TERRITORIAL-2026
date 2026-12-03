@@ -646,6 +646,65 @@ def generar_plantilla_entrada_excel(df17: pd.DataFrame, df24: pd.DataFrame, meta
     return buf.getvalue()
 
 
+
+def _agregar_hoja_fuentes_excel(wb):
+    from openpyxl.styles import Font, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+    if "Fuentes" in wb.sheetnames:
+        del wb["Fuentes"]
+    ws_f = wb.create_sheet(title="Fuentes")
+    f_tit = Font(name="Calibri", size=11, bold=True)
+    f_hdr = Font(name="Calibri", size=10, bold=True)
+    f_txt = Font(name="Calibri", size=10, bold=False)
+    thin = Side(style="thin", color="BFBFBF")
+    borde = Border(left=thin, right=thin, top=thin, bottom=thin)
+    al_izq = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    al_cen = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    ws_f.cell(row=1, column=1, value="Fuentes de información y definición de variables (2017 y 2024)").font = f_tit
+
+    headers = ["Dimensión", "Orientación", "Variable", "Fuente oficial", "Detalle / Código de origen"]
+    for ci, h in enumerate(headers, 1):
+        cell = ws_f.cell(row=3, column=ci, value=h)
+        cell.font = f_hdr
+        cell.border = borde
+        cell.alignment = al_cen if ci == 2 else al_izq
+
+    filas = [
+        ("Economia", "+", "Ventas_UF_pc", "SII / INE", "Ventas anuales de empresas por comuna (UF) divididas por población comunal INE (2017 y 2024)."),
+        ("Economia", "+", "Empresas_1000hab", "SII / INE", "Número de empresas con inicio de actividades por comuna por cada 1.000 habitantes (2017 y 2024)."),
+        ("Economia", "+", "Empleo_Dep_pct", "SII / INE", "Trabajadores dependientes informados al SII como porcentaje de la población comunal (2017 y 2024)."),
+        ("Salud", "+", "Gasto_Salud_Insc_MCLP", "SINIM - SUBDERE", "Código ISAL23: Gasto anual del área salud por habitante inscrito validado (M$, con corrección monetaria)."),
+        ("Salud", "+", "Examen_Prev_Adulto_Pct", "SINIM - SUBDERE", "Razón GNAESPA / HPV2064 x 100: Exámenes preventivos del adulto sobre población 20-64 validada FONASA."),
+        ("Gestion_Fiscal", "+", "IPP_pc_MCLP", "SINIM - SUBDERE / INE", "Código IADM41: Ingresos Propios Permanentes (M$, con corrección monetaria) divididos por población comunal."),
+        ("Gestion_Fiscal", "-", "Dependencia_FCM_Pct", "SINIM - SUBDERE", "Código IADM75: Porcentaje de dependencia del Fondo Común Municipal sobre los ingresos propios."),
+        ("Bienestar_Social", "-", "Pobreza_Multidim_Pct", "MDSF (CASEN - SAE)", "Estimaciones comunales SAE de pobreza multidimensional 2017 y 2024 (expresado en %)."),
+        ("Bienestar_Social", "+", "Renta_Media_Trab_UF", "SII", "Renta imponible promedio anual por trabajador dependiente informado por comuna (en UF)."),
+        ("Bienestar_Social", "+", "Part_Laboral_Fem_Pct", "SII", "Participación femenina sobre el total de trabajadores dependientes informados por comuna (en %)."),
+    ]
+
+    for idx, fila in enumerate(filas, start=4):
+        for ci, val in enumerate(fila, 1):
+            cell = ws_f.cell(row=idx, column=ci, value=val)
+            cell.font = f_txt
+            cell.border = borde
+            cell.alignment = al_cen if ci == 2 else al_izq
+        ws_f.row_dimensions[idx].height = 24
+
+    notas = [
+        "Notas metodológicas:",
+        "1. Valores monetarios SINIM expresados en miles de pesos reales (M$) con corrección monetaria (base 2009=100; fa 2017 = 1,478; fa 2024 = 1,035).",
+        "2. En Examen Preventivo del Adulto se empleó GNAESPA / HPV2064 x 100 para asegurar cobertura completa de las 33 comunas en 2017 y 2024.",
+        "3. Normalización Mín-Máx de 2024 referenciada a los mínimos y máximos fijos de 2017 para comparabilidad intertemporal y análisis de convergencia.",
+    ]
+    for offset, txt in enumerate(notas):
+        c_n = ws_f.cell(row=16 + offset, column=1, value=txt)
+        c_n.font = f_hdr if offset == 0 else f_txt
+
+    for col_i, width in {1: 18, 2: 13, 3: 26, 4: 22, 5: 76}.items():
+        ws_f.column_dimensions[get_column_letter(col_i)].width = width
+
+
 def compilar_super_planilla_critic_excel(
     calc: dict,
     titulo_region: str = "Región del Biobío",
@@ -1281,6 +1340,7 @@ def compilar_super_planilla_critic_excel(
     _autoajustar(ws7, min_w=11, max_w=22, col_a=24)
 
     buf = io.BytesIO()
+    _agregar_hoja_fuentes_excel(wb)
     wb.save(buf)
     buf.seek(0)
     return buf.getvalue()
@@ -1616,7 +1676,7 @@ def renderizar_trabajo_autonomo_critic():
         cdl1, cdl2, cdl3 = st.columns(3)
         with cdl1:
             st.download_button(
-                label="Descargar Excel (.xlsx — 7 hojas con fórmulas)",
+                label="Descargar Excel (.xlsx — 8 hojas con fórmulas)",
                 data=bytes_xlsx,
                 file_name=nombre_xlsx,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1645,7 +1705,7 @@ def renderizar_trabajo_autonomo_critic():
         cdl1, cdl2 = st.columns(2)
         with cdl1:
             st.download_button(
-                label="Descargar Excel (.xlsx — 7 hojas con fórmulas, estilo sobrio de cátedra)",
+                label="Descargar Excel (.xlsx — 8 hojas con fórmulas, estilo sobrio de cátedra)",
                 data=bytes_xlsx,
                 file_name=nombre_xlsx,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
