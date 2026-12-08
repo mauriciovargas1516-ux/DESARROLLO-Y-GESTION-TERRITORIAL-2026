@@ -1,0 +1,55 @@
+APUNTE DE ESTUDIO PARA DEFENSA ORAL - REGION DEL BIOBIO (2014-2024)
+Integrantes: Oliver Muñoz y Mauricio Vargas
+Asignatura: Desarrollo y Gestion Territorial (Prof. Claudio Mancilla)
+
+1. RESUMEN DE RESULTADOS POR UNIDAD
+
+Unidad 1: Crecimiento económico - Expansión regional de 15,9% con 3 comunas dinámicas y 27 emergentes
+  - Entre 2014 y 2024, las ventas regionales crecieron de 786,1 a 910,8 millones de UF, a una tasa anual promedio de 1,48%.
+  - Concepción concentra el mayor volumen total y Arauco alcanza el mayor nivel per cápita (3.053,6 UF por habitante).
+  - Al descomponer el crecimiento con MADE, se observa que el dinamismo fuera del Gran Concepción depende fuertemente de factores locales de competitividad (efecto diferencial).
+
+Unidad 2: Espacio y economía - Especialización productiva marcada (Qr hasta 0,70) y fuerte aglomeración urbana
+  - San Rosendo presenta la mayor especialización relativa en 2024 (Qr = 0,705), mientras San Pedro de la Paz registra el mayor cambio estructural (CRr = 0,757).
+  - Los cocientes de localización (Qij > 1) muestran una concentración clara de servicios e industria en Concepción y Talcahuano, frente a rubros silvoagropecuarios en las provincias de Biobío y Arauco.
+  - Esta distribución responde a economías de aglomeración que favorecen al polo metropolitano y elevan los costos de acceso en las comunas periféricas.
+
+Unidad 3: Disparidades y convergencia - Concentración económica alta (Gini 0,774) con señal de convergencia beta (β = -0,0169)
+  - La regresión de convergencia beta sobre ventas comunales entrega una pendiente β = -0,0169 (R² = 0,468 y p = 0,000).
+  - Entre 2014 y 2024, la desviación estándar logarítmica σ pasó de 2,193 a 1,864 y el coeficiente de Gini de 0,798 a 0,774 (Theil = 1,224).
+  - El índice de Hannah-Kay (HK = 6,59) indica que la actividad económica de las 33 comunas se concentra como si operaran solo cerca de 6,6 polos equivalentes.
+
+Unidad 4: Sistemas productivos locales - Red forestal PymeMad con alta densidad (67,9%) y liderazgo compartido (GC 23,8%)
+  - La red analizada reúne 8 actores y 19 vínculos activos, logrando una densidad de 67,9% que refleja cooperación horizontal sostenida.
+  - El gradiente de concentración moderado (23,8%) muestra liderazgo compartido entre Gremio PymeMad Biobío y Remanufactura y CLT (k = 6), reduciendo el riesgo de depender de una sola empresa ancla.
+  - El principal desafío en la cadena de valor es avanzar en escalamiento funcional hacia remanufactura, madera estructural (CLT) y mejor abastecimiento de trozas.
+
+Unidad 5: Ordenamiento territorial - Sistema urbano muy dispersa (IP4 = 0,445) y aislamiento vial promedio de 89,6%
+  - La población regional creció de 1.556.805 habitantes en 2017 a 1.613.059 en 2024, manteniendo una estructura urbana muy dispersa (IP4 = 0,445, valor 0).
+  - La matriz de Rondinelli en servicios a la producción confirma dos grandes polos funcionales: Concepción y Los Ángeles encabezan la región con 176,9 puntos.
+  - En conectividad vial directa asfaltada, Los Ángeles es la comuna mejor conectada (68,8% de aislamiento), en contraste con Alto Biobío (96,9%).
+
+Unidad 6: Desarrollo económico (CRITIC) - Índice CRITIC (2017-2024): Salud concentra 40,5% del peso y se observa convergencia beta
+  - Con 4 dimensiones y 10 variables oficiales normalizadas respecto a 2017, el método CRITIC asigna la mayor ponderación objetiva a Salud (40,52%).
+  - El promedio regional del índice subió de 34,9 a 49,2 puntos; en 2024 lidera Concepción (70,1) y cierra Tirúa (32,0).
+  - El coeficiente de variación pasó de 0,303 a 0,191, σ de 0,318 a 0,198 y la regresión beta arroja β = -0,0773 (p = 0,000).
+
+2. PREGUNTAS FRECUENTES DE DEFENSA ORAL
+  1) Que diferencia el efecto estructural (EE) del diferencial (ED) en MADE?
+     EE refleja si la comuna participa en rubros que crecen rapido en la region; ED mide competitividad local propia frente al promedio del rubro.
+  2) Que significa Qij > 1 y como se relaciona con la base exportadora Xij?
+     Indica que el rubro tiene mayor peso relativo en la comuna que en la region; el excedente corresponde a Xij y permite estimar el multiplicador Mj = Vj / Xj.
+  3) Como se lee el resultado de beta (-0,0169, p = 0,000) frente a sigma y Gini?
+     Un beta negativo muestra que las comunas inicialmente rezagadas crecen mas rapido, pero es condicion necesaria y no suficiente para que disminuya la dispersion (convergencia sigma).
+  4) Que muestra la red PymeMad (D = 67,9%, GC = 23,8%) segun Dini (2010)?
+     Refleja buena cohesion horizontal y liderazgo compartido, evitando la fragilidad de una red estrella (GC = 100%) si sale el actor principal.
+  5) Diferencia entre escalamiento de proceso y escalamiento funcional (CEPAL)?
+     El de proceso mejora eficiencia en el mismo eslabon; el funcional incorpora nuevas etapas de mayor valor agregado como remanufactura, CLT o comercializacion directa.
+  6) Por que el sistema urbano del Biobio clasifica como 'Muy Dispersa' (IP4 = 0,445)?
+     Porque Concepcion no duplica a las tres comunas siguientes (Los Angeles, San Pedro y Talcahuano); la matriz de Rondinelli confirma esa bicentralidad funcional.
+  7) Como se interpreta el signo en la matriz de aislamiento (promedio 89,6%)?
+     0 significa conexion vial asfaltada directa y 1 ausencia de conexion directa; por lo tanto, menor porcentaje indica mejor conectividad.
+  8) Por que en CRITIC se fijan los minimos/maximos y los pesos de 2017 al evaluar 2024?
+     Para mantener una escala comparable en el tiempo y asegurar que los cambios reflejen avance real y no un cambio de ponderadores.
+  9) Como dialogan los resultados de CRITIC con Figueroa y Herrero (2003)?
+     Al trabajar a escala comunal con indices multidimensionales, las brechas persisten y justifican inversion publica focalizada (FNDR) en las comunas mas rezagadas.
