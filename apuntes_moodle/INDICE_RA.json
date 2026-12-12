@@ -2,16 +2,42 @@
   "repo": "DESARROLLO-Y-GESTION-TERRITORIAL-2026",
   "curso": "[2026-2SEM] Desarrollo y Gestión Territorial",
   "carpeta": "apuntes_moodle",
-  "total_archivos": 38,
+  "total_archivos": 39,
   "resumen_ra": {
-    "General": 1,
+    "General": 2,
     "RA1": 20,
     "RA2": 17
   },
-  "programa_ra_auto": {},
+  "programa_ra_auto": {
+    "RA1": [
+      "espacio",
+      "geografico",
+      "territorio",
+      "teorias",
+      "economico",
+      "indicadores",
+      "conceptos",
+      "analisis",
+      "regional",
+      "relaciona"
+    ],
+    "RA2": [
+      "desarrollo",
+      "territorial",
+      "indicadores",
+      "cepal",
+      "economia",
+      "economico",
+      "http",
+      "https",
+      "aplica",
+      "sistemas"
+    ]
+  },
   "por_ra": {
     "General": [
-      "Autoresas.pdf"
+      "Autoresas.pdf",
+      "Programa DGT.pdf"
     ],
     "RA1": [
       "00 Datos Base.xlsx",
@@ -67,6 +93,18 @@
       "titulo_detectado": "Social",
       "url_moodle": "https://www.ulagosvirtual.cl/course/section.php?id=23015",
       "ruta_repo": "apuntes_moodle/Autoresas.pdf"
+    },
+    {
+      "archivo": "Programa DGT.pdf",
+      "ra": "General",
+      "ra_motivo": "keyword_general",
+      "modulo": "Desarrollo y Gestión Territorial 2026",
+      "ubicacion": "Sección del curso",
+      "paginas": 5,
+      "tamano": "322 KB",
+      "titulo_detectado": "PROGRAMA DE ASIGNATURA",
+      "url_moodle": "https://www.ulagosvirtual.cl/course/view.php?id=4070",
+      "ruta_repo": "apuntes_moodle/Programa DGT.pdf"
     },
     {
       "archivo": "00 Datos Base.xlsx",
