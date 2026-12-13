@@ -103,8 +103,6 @@ def _preparar_documento(ruta_plantilla=None):
             p0.paragraph_format.space_after = Pt(0)
             p0.paragraph_format.line_spacing = 1.0
             for p_extra in dibujos[1:]:
-                for r in list(p_extra._p.findall(qn("w:r"))):
-                    p0._p.append(r)
                 p_extra._element.getparent().remove(p_extra._element)
 
         sec0 = doc.sections[0]
