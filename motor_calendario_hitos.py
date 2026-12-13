@@ -56,9 +56,17 @@ HITOS_2026 = [
         "id": "dgt-ra2",
         "ramo": "territorial",
         "ramo_label": "Desarrollo y Gestion Territorial",
-        "hito": "Cierre RA2 / Control 5 - U.V y U.VI",
+        "hito": "Poster (15%), Exposicion 8 min (20%) y Defensa Oral (65%)",
         "fecha": "2026-12-14",
-        "temario": "Ordenamiento Territorial (IP4, Guttman/Rondinelli, Aislamiento, PROT) y CRITIC."
+        "temario": "Entrega digital hasta 9:59 hrs (77x110 cm). Exposicion 8 min y defensa oral de las 6 unidades. Version papel en Pabellon F al dia siguiente."
+    },
+    {
+        "id": "dgt-papel-pab-f",
+        "ramo": "territorial",
+        "ramo_label": "Desarrollo y Gestion Territorial",
+        "hito": "Publicacion Poster en Papel (Pabellon F)",
+        "fecha": "2026-12-15",
+        "temario": "Pegar version impresa 77x110 cm en pasillo Pabellon F (requisito obligatorio de producto)."
     },
     {
         "id": "proy-ra2",

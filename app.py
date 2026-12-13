@@ -28,6 +28,12 @@ try:
 except Exception:
     renderizar_trabajo_autonomo_critic = None
 
+try:
+    from vista_poster_defensa import renderizar_vista_poster_defensa
+except Exception:
+    renderizar_vista_poster_defensa = None
+
+
 
 ARCHIVO_EXCEL_REPO = "ILPES GRUPO 10 29-10-2026.xlsx"
 ARCHIVO_PDF_CUESTIONARIO = "cuestionario_entrevista.pdf"
@@ -226,6 +232,7 @@ def main():
                     "4. Laboratorio Cátedra (PIB, TAREA, Markov)",
                     "5. Terreno, Redes y Controles 2, 4 y 5",
                     "6. Trabajo Autónomo U.VI: CRITIC y 3 Ponderaciones (2017–2024)",
+                    "7. Póster, Exposición 8 min y Defensa Oral (Biobío)",
                 ])
 
             vista_activa = st.radio(
@@ -283,6 +290,11 @@ def main():
             renderizar_trabajo_autonomo_critic()
         else:
             st.warning("Verifica que 'motor_critic_trabajo_autonomo.py' esté en la raíz del repositorio.")
+    elif vista_activa.startswith("7."):
+        if callable(renderizar_vista_poster_defensa):
+            renderizar_vista_poster_defensa()
+        else:
+            st.warning("Verifica que 'vista_poster_defensa.py' esté en la raíz del repositorio.")
 
 
 if __name__ == "__main__":
