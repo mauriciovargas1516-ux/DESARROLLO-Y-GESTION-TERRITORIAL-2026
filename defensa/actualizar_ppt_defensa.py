@@ -552,6 +552,18 @@ def build_u1_left(sl, box):
         ("Estancada",    lambda q: "estanc" in norm(q), RGBColor(234, 88, 12)),
         ("En retroceso", lambda q: "retro" in norm(q),  RGBColor(220, 38, 38)),
     ]
+    # Leer promedios regionales exactos desde la fila 38 de Cuadrantes Silva (fallback 564.63 y 1.48)
+    x_prom, y_prom = 564.63, 1.48
+    ws_s = get_ws("reg", ["cuadrantes silva", "silva"])
+    if ws_s:
+        for rr in range(30, ws_s.max_row + 1):
+            if "promedio" in norm(ws_s.cell(rr, 7).value) or "suma total" in norm(ws_s.cell(rr, 1).value):
+                yp = fnum(ws_s.cell(rr, 5).value)
+                xp = fnum(ws_s.cell(rr, 6).value)
+                if xp and xp > 50: x_prom = xp
+                if yp is not None: y_prom = yp * 100.0 if abs(yp) <= 1.2 else yp
+                break
+
     cd = XyChartData()
     meta_s = []
     for nom, pred, col in grupos:
@@ -560,28 +572,94 @@ def build_u1_left(sl, box):
             s = cd.add_series(f"{nom} ({len(sub)})")
             for _, x, y, _ in sub: s.add_data_point(x, y)
             meta_s.append((col, [r[0] for r in sub]))
+
+    n_base = len(meta_s)
+    # Líneas punteadas de cuadrantes (vertical X=x_prom, horizontal Y=y_prom)
+    sv = cd.add_series("_ref_v")
+    sv.add_data_point(x_prom, -12.0); sv.add_data_point(x_prom, 30.0)
+    sh = cd.add_series("_ref_h")
+    sh.add_data_point(0.0, y_prom); sh.add_data_point(3400.0, y_prom)
+
+    # Etiquetas discretas de los 4 cuadrantes
+    quads = [
+        (2350.0, 27.5,  "I. DINÁMICAS (+,+)"),
+        (260.0,  28.0,  "II. EMERGENTES (-,+)"),
+        (2350.0, -10.5, "III. ESTANCADAS (+,-)"),
+        (260.0,  -10.5, "IV. EN RETROCESO (-,-)"),
+    ]
+    sq = cd.add_series("_quads")
+    for qx, qy, _ in quads:
+        sq.add_data_point(qx, qy)
+
     ch = sl.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER, *box, cd).chart
     style_chart_base(ch, "Tipología de Silva Lira (2014-2024)", "Ventas per cápita 2024 (UF/hab.)", "Crec. anual (%)")
     pos_map = {
         norm("San Rosendo"):        XL_LABEL_POSITION.RIGHT,
         norm("Negrete"):            XL_LABEL_POSITION.RIGHT,
-        norm("Alto Biobío"):        XL_LABEL_POSITION.ABOVE,
+        norm("Alto Biobío"):        XL_LABEL_POSITION.RIGHT,
         norm("Los Ángeles"):        XL_LABEL_POSITION.RIGHT,
-        norm("Talcahuano"):         XL_LABEL_POSITION.ABOVE,
+        norm("Talcahuano"):         XL_LABEL_POSITION.RIGHT,
         norm("Concepción"):         XL_LABEL_POSITION.RIGHT,
         norm("Coronel"):            XL_LABEL_POSITION.RIGHT,
         norm("Los Álamos"):         XL_LABEL_POSITION.RIGHT,
         norm("San Pedro de la Paz"):XL_LABEL_POSITION.RIGHT,
         norm("Arauco"):             XL_LABEL_POSITION.LEFT,
     }
-    for ser, (col, lbls) in zip(ch.series, meta_s):
+    for idx_s, (col, lbls) in enumerate(meta_s):
+        ser = ch.series[idx_s]
         ser.format.line.fill.background()
         ser.marker.style = XL_MARKER_STYLE.CIRCLE; ser.marker.size = 5
         ser.marker.format.fill.solid(); ser.marker.format.fill.fore_color.rgb = col
         ser.marker.format.line.fill.background()
         label_points_pos(ser, lbls, pos_map, size_pt=5.8)
+
+    # Estilizar las 2 líneas de cuadrantes en rojo punteado
+    for idx_ref in (n_base, n_base + 1):
+        sr = ch.series[idx_ref]
+        sr.marker.style = XL_MARKER_STYLE.NONE
+        sr.format.line.color.rgb = RGBColor(185, 28, 28)
+        sr.format.line.width = Pt(1.0)
+        dash_series(sr, "dash")
+
+    # Estilizar etiquetas de los 4 cuadrantes (sin marcador ni línea)
+    ser_q = ch.series[n_base + 2]
+    ser_q.format.line.fill.background()
+    ser_q.marker.style = XL_MARKER_STYLE.NONE
+    for qi, (_, _, qtxt) in enumerate(quads):
+        dl = ser_q.points[qi].data_label
+        dl.position = XL_LABEL_POSITION.CENTER
+        tf = dl.text_frame
+        tf.word_wrap = False
+        tf.clear()
+        pq = tf.paragraphs[0]
+        rq = pq.add_run()
+        rq.text = qtxt
+        rq.font.name = "Calibri"
+        rq.font.size = Pt(5.5)
+        rq.font.bold = True
+        rq.font.color.rgb = RGBColor(100, 116, 139)
+        bpr = tf._txBody.find(qn("a:bodyPr"))
+        if bpr is not None:
+            bpr.set("wrap", "none")
+    dLbls_q = ser_q._element.find(qn("c:dLbls"))
+    if dLbls_q is not None:
+        for tag in ("c:showLegendKey", "c:showVal", "c:showCatName", "c:showSerName", "c:showPercent", "c:showBubbleSize"):
+            el = dLbls_q.find(qn(tag))
+            if el is not None: el.set("val", "0")
+            else: dLbls_q.append(parse_xml(f'<{tag} xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" val="0"/>'))
+
+    # Ocultar las 3 series auxiliares de la leyenda respetando el orden estricto OOXML
+    leg = ch.legend._element
+    ins_pos = 1 if (len(leg) > 0 and leg[0].tag == qn("c:legendPos")) else 0
+    for off, idx_h in enumerate((n_base, n_base + 1, n_base + 2)):
+        leg.insert(ins_pos + off, parse_xml(
+            f'<c:legendEntry xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+            f'<c:idx val="{idx_h}"/><c:delete val="1"/></c:legendEntry>'
+        ))
+
     try:
         ch.category_axis.minimum_scale = 0.0; ch.category_axis.maximum_scale = 3400.0
+        ch.value_axis.minimum_scale = -12.0; ch.value_axis.maximum_scale = 30.0
     except Exception:
         pass
     return True
@@ -998,8 +1076,9 @@ for num_sl in range(3, 11):
         sh = sl.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x_cur), Inches(y_pos), Inches(bw), Inches(btn_h))
         sh.name = f"DEF_BTN_S{num_sl}_{i}"
         sh.fill.solid()
-        sh.fill.fore_color.rgb = RGBColor(20, 20, 20)
-        sh.line.fill.background()
+        sh.fill.fore_color.rgb = RGBColor(255, 255, 255)
+        sh.line.color.rgb = RGBColor(226, 232, 240)
+        sh.line.width = Pt(0.5)
         sh.click_action.hyperlink.address = dest
         tf = sh.text_frame
         tf.margin_left = tf.margin_right = Pt(2)
@@ -1010,7 +1089,7 @@ for num_sl in range(3, 11):
         r.text = texto
         r.font.name = "Calibri"
         r.font.size = Pt(7.0)
-        r.font.color.rgb = RGBColor(220, 220, 224)
+        r.font.color.rgb = RGBColor(148, 163, 184)
         r.hyperlink.address = dest
         x_cur += bw + gap_b
 
