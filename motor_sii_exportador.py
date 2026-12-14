@@ -17,6 +17,9 @@ from scipy import stats
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference, ScatterChart, Series
 from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.axis import ChartLines
+from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.drawing.line import LineProperties
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -24,6 +27,49 @@ from openpyxl.utils import get_column_letter
 
 ARCHIVO_DEFAULT_REPO = "ILPES GRUPO 10 29-10-2026.xlsx"
 ARCHIVO_CENSO_2017_REPO = "1_1_poblacion.xls"
+
+
+
+def _estilar_grafico_limpio(chart, titulo: str, x_title=None, y_title=None, legend_pos=None):
+    """Aplica estilo editorial limpio en Excel: sin solapes, ejes visibles y grilla suave."""
+    chart.title = titulo
+    if chart.title is not None:
+        chart.title.overlay = False
+    chart.roundedCorners = False
+    chart.plot_area.spPr = GraphicalProperties(
+        solidFill="FFFFFF",
+        ln=LineProperties(solidFill="CBD5E1", w=9525),
+    )
+    chart.graphical_properties = GraphicalProperties(
+        solidFill="FFFFFF",
+        ln=LineProperties(solidFill="CBD5E1", w=9525),
+    )
+    grid_ln = GraphicalProperties(ln=LineProperties(solidFill="E2E8F0", w=6350))
+    axis_ln = GraphicalProperties(ln=LineProperties(solidFill="94A3B8", w=9525))
+
+    if hasattr(chart, "x_axis") and chart.x_axis is not None:
+        chart.x_axis.delete = False
+        chart.x_axis.tickLblPos = "low"
+        chart.x_axis.spPr = axis_ln
+        chart.x_axis.majorGridlines = ChartLines(spPr=grid_ln)
+        if x_title:
+            chart.x_axis.title = x_title
+            chart.x_axis.title.overlay = False
+
+    if hasattr(chart, "y_axis") and chart.y_axis is not None:
+        chart.y_axis.delete = False
+        chart.y_axis.tickLblPos = "low"
+        chart.y_axis.spPr = axis_ln
+        chart.y_axis.majorGridlines = ChartLines(spPr=grid_ln)
+        if y_title:
+            chart.y_axis.title = y_title
+            chart.y_axis.title.overlay = False
+
+    if legend_pos is None:
+        chart.legend = None
+    else:
+        chart.legend.position = legend_pos
+        chart.legend.overlay = False
 
 
 def _normalizar_texto(texto: str) -> str:
@@ -1588,19 +1634,24 @@ def _agregar_hojas_ot_y_u6(
 
             chart_rk = LineChart()
             chart_rk.visible_cells_only = False
-            chart_rk.title = f"Cambio de ranking comunal (Top {top_n_rk}, 2017 a 2024)"
             chart_rk.style = 2
-            chart_rk.y_axis.title = "Posición en Ranking (1 = Mayor población)"
+            _estilar_grafico_limpio(
+                chart_rk,
+                titulo=f"Cambio de ranking comunal (Top {top_n_rk}, 2017 a 2024)",
+                x_title=None,
+                y_title="Posición en Ranking (1 = Mayor población)",
+                legend_pos="r",
+            )
+            chart_rk.y_axis.axPos = "l"
+            chart_rk.x_axis.axPos = "b"
             chart_rk.y_axis.scaling.orientation = "maxMin"
             chart_rk.y_axis.scaling.min = 1
             chart_rk.y_axis.scaling.max = int(max_rk_plot)
             chart_rk.y_axis.majorUnit = 1
             chart_rk.y_axis.crosses = "max"
-            chart_rk.x_axis.tickLblPos = "low"
-            chart_rk.y_axis.tickLblPos = "low"
-            chart_rk.legend.position = "r"
-            chart_rk.width = 21
-            chart_rk.height = 14.5
+            chart_rk.x_axis.crosses = "autoZero"
+            chart_rk.width = 23
+            chart_rk.height = 15.0
 
             data_rk = Reference(ws11, min_col=col_hid_cat + 1, max_col=col_hid_cat + top_n_rk, min_row=4, max_row=6)
             cats_rk = Reference(ws11, min_col=col_hid_cat, min_row=5, max_row=6)
@@ -1697,10 +1748,14 @@ def _agregar_hojas_ot_y_u6(
             c_pct.alignment = Alignment(horizontal="right", vertical="center")
             c_pct.border = borde_fino
 
+            fill_gutt_1 = PatternFill("solid", fgColor="DDEBF7")
+            font_gutt_1 = Font(name="Calibri", size=10, bold=True, color="1E3A8A")
+            font_gutt_0 = Font(name="Calibri", size=10, color="94A3B8")
             for f_off, f_nom in enumerate(funcs_cols):
-                c_v = ws12.cell(row=r_i, column=col_ini_var + f_off, value=int(mat_g.loc[com_nom, f_nom]))
-                c_v.font = font_celda
-                c_v.fill = fill_r
+                v_bin = int(mat_g.loc[com_nom, f_nom])
+                c_v = ws12.cell(row=r_i, column=col_ini_var + f_off, value=v_bin)
+                c_v.font = font_gutt_1 if v_bin == 1 else font_gutt_0
+                c_v.fill = fill_gutt_1 if v_bin == 1 else fill_r
                 c_v.alignment = Alignment(horizontal="center", vertical="center")
                 c_v.border = borde_fino
 
@@ -1830,22 +1885,64 @@ def _agregar_hojas_ot_y_u6(
             if c_i >= 2:
                 ct.alignment = Alignment(horizontal="right", vertical="center")
 
-        ws12.column_dimensions[get_column_letter(col_hid_x)].hidden = True
-        ws12.column_dimensions[get_column_letter(col_hid_y)].hidden = True
+        col_tr_x = col_hid_y + 1
+        col_tr_y = col_hid_y + 2
+        xs_rond = np.array([float(ws12.cell(row=f_ini_12 + k, column=col_hid_x).value or 0.0) for k in range(n_g)])
+        ys_rond = np.array([float(ws12.cell(row=f_ini_12 + k, column=col_hid_y).value or 0.0) for k in range(n_g)])
+        x_r_max = max(float(xs_rond.max()) * 1.18, 10000.0) if n_g else 100000.0
+        y_r_max = max(float(ys_rond.max()) * 1.16, 20.0) if n_g else 200.0
+
+        if n_g >= 2 and np.std(xs_rond) > 0:
+            slope_r, inter_r = np.polyfit(xs_rond, ys_rond, 1)
+            x_t0, x_t1 = float(xs_rond.min()), float(xs_rond.max())
+            y_t0 = max(0.0, float(inter_r + slope_r * x_t0))
+            y_t1 = min(y_r_max, float(inter_r + slope_r * x_t1))
+            ws12.cell(row=f_ini_12, column=col_tr_x, value=x_t0)
+            ws12.cell(row=f_ini_12, column=col_tr_y, value=y_t0)
+            ws12.cell(row=f_ini_12 + 1, column=col_tr_x, value=x_t1)
+            ws12.cell(row=f_ini_12 + 1, column=col_tr_y, value=y_t1)
+
+        for col_h in (col_hid_x, col_hid_y, col_tr_x, col_tr_y):
+            ws12.column_dimensions[get_column_letter(col_h)].hidden = True
 
         chart_rond = ScatterChart()
         chart_rond.visible_cells_only = False
-        chart_rond.title = f"Complejidad funcional vs. población (Censo 2024) - {region_sel}"
         chart_rond.style = 2
-        chart_rond.legend = None
-        chart_rond.x_axis.title = "Población Comunal (Censo 2024)"
-        chart_rond.y_axis.title = "Índice de Centralidad Funcional (Rondinelli)"
+        _estilar_grafico_limpio(
+            chart_rond,
+            titulo=f"Complejidad funcional vs. población (Censo 2024) - {region_sel}",
+            x_title="Población Comunal (Censo 2024)",
+            y_title="Índice de Centralidad Funcional (Rondinelli)",
+            legend_pos=None,
+        )
         chart_rond.x_axis.number_format = "#,##0"
-        chart_rond.y_axis.number_format = "0.0"
-        chart_rond.x_axis.tickLblPos = "low"
-        chart_rond.y_axis.tickLblPos = "low"
-        chart_rond.width = 24
-        chart_rond.height = 13.5
+        chart_rond.y_axis.number_format = "0"
+        chart_rond.x_axis.scaling.min = 0.0
+        chart_rond.x_axis.scaling.max = float(x_r_max)
+        chart_rond.y_axis.scaling.min = 0.0
+        chart_rond.y_axis.scaling.max = float(y_r_max)
+        chart_rond.width = 25
+        chart_rond.height = 14.5
+
+        pos_lbl_rond = ["r"] * n_g
+        for i in range(n_g):
+            for j in range(i + 1, n_g):
+                dy_rel = abs(ys_rond[i] - ys_rond[j]) / max(y_r_max, 1.0)
+                dx_rel = abs(xs_rond[i] - xs_rond[j]) / max(x_r_max, 1.0)
+                if dy_rel < 0.08 and dx_rel < 0.28:
+                    izq, der = (i, j) if xs_rond[i] <= xs_rond[j] else (j, i)
+                    pos_lbl_rond[izq] = "l"
+                    pos_lbl_rond[der] = "t" if ys_rond[der] < y_r_max * 0.85 else "b"
+
+        if n_g >= 2 and np.std(xs_rond) > 0:
+            s_tr = Series(
+                Reference(ws12, min_col=col_tr_y, min_row=f_ini_12, max_row=f_ini_12 + 1),
+                Reference(ws12, min_col=col_tr_x, min_row=f_ini_12, max_row=f_ini_12 + 1),
+                title="Tendencia funcional",
+            )
+            s_tr.marker.symbol = "none"
+            s_tr.graphicalProperties.line = LineProperties(solidFill="C00000", w=18000, prstDash="dash")
+            chart_rond.series.append(s_tr)
 
         for idx_off in range(n_g):
             r_i = f_ini_12 + idx_off
@@ -1854,15 +1951,16 @@ def _agregar_hojas_ot_y_u6(
             y_ref = Reference(ws12, min_col=col_hid_y, min_row=r_i, max_row=r_i)
             s_pt = Series(y_ref, x_ref, title=nom_c)
             s_pt.marker.symbol = "circle"
-            s_pt.marker.size = 7
-            s_pt.marker.graphicalProperties.solidFill = "4472C4"
-            s_pt.marker.graphicalProperties.line.solidFill = "2F5597"
+            s_pt.marker.size = 8
+            s_pt.marker.graphicalProperties.solidFill = "1D4ED8"
+            s_pt.marker.graphicalProperties.line.solidFill = "FFFFFF"
             s_pt.graphicalProperties.line.noFill = True
             s_pt.dLbls = DataLabelList()
             s_pt.dLbls.showSerName = True
             s_pt.dLbls.showVal = False
             s_pt.dLbls.showCatName = False
             s_pt.dLbls.showLegendKey = False
+            s_pt.dLbls.dLblPos = pos_lbl_rond[idx_off]
             chart_rond.series.append(s_pt)
 
         ws12.add_chart(chart_rond, f"A{f_b2_tot + 3}")
@@ -2904,59 +3002,101 @@ def compilar_excel_10_hojas(
     for col_oculta in ("O", "P", "Q", "R"):
         ws7.column_dimensions[col_oculta].hidden = True
 
-    # Gráfico de dispersión en I4 leyendo columnas ocultas O:R
+    anclas_cuad = [
+        (9,  "I. DINÁMICAS (+,+)",     umbral_x + (x_max_plot - umbral_x) * 0.60, y_max_plot - (y_max_plot - umbral_y) * 0.08),
+        (10, "II. EMERGENTES (-,+)",   umbral_x * 0.48,                           y_max_plot - (y_max_plot - umbral_y) * 0.08),
+        (11, "III. ESTANCADAS (+,-)",  umbral_x + (x_max_plot - umbral_x) * 0.60, y_min_plot + (umbral_y - y_min_plot) * 0.14),
+        (12, "IV. EN RETROCESO (-,-)", umbral_x * 0.48,                           y_min_plot + (umbral_y - y_min_plot) * 0.14),
+    ]
+    for r_anc, _, ax_v, ay_v in anclas_cuad:
+        ws7.cell(row=r_anc, column=17, value=float(ax_v))
+        ws7.cell(row=r_anc, column=18, value=float(ay_v))
+
     chart_silva = ScatterChart()
     chart_silva.visible_cells_only = False
-    chart_silva.title = f"Cuadrantes de Silva Lira ({region_sel}, {anio_0}-{anio_t})"
     chart_silva.style = 2
-    chart_silva.legend = None
-    chart_silva.x_axis.title = lbl_pc if usa_per_capita else f"Participación Comunal {anio_t} (%)"
-    chart_silva.y_axis.title = f"Tasa promedio anual de crecimiento ({anio_0}-{anio_t})"
+    _estilar_grafico_limpio(
+        chart_silva,
+        titulo=f"Cuadrantes de Silva Lira ({region_sel}, {anio_0}-{anio_t})",
+        x_title=lbl_pc if usa_per_capita else f"Participación Comunal {anio_t} (%)",
+        y_title=f"Tasa promedio anual de crecimiento ({anio_0}-{anio_t})",
+        legend_pos=None,
+    )
     chart_silva.x_axis.number_format = fmt_pc if usa_per_capita else "0.0%"
     chart_silva.y_axis.number_format = "0.0%"
-    chart_silva.x_axis.tickLblPos = "low"
-    chart_silva.y_axis.tickLblPos = "low"
     chart_silva.x_axis.scaling.min = 0.0
     chart_silva.x_axis.scaling.max = float(x_max_plot)
     chart_silva.y_axis.scaling.min = float(y_min_plot)
     chart_silva.y_axis.scaling.max = float(y_max_plot)
-    chart_silva.width = 25
-    chart_silva.height = 15.5
+    chart_silva.width = 26
+    chart_silva.height = 16.0
 
-    for idx_r in range(fila_ini_7, fila_tot_7):
+    etiquetar_idx = set()
+    pares_xy = [(i, xs_vals[i], ys_vals[i]) for i in range(len(xs_vals))]
+    for i, xv, yv in pares_xy:
+        if xv >= umbral_x or yv < umbral_y:
+            etiquetar_idx.add(i)
+    emerg_pares = [(i, xv, yv) for i, xv, yv in pares_xy if xv < umbral_x and yv >= umbral_y]
+    for i, _, _ in sorted(emerg_pares, key=lambda t: t[2], reverse=True)[:3]:
+        etiquetar_idx.add(i)
+    if emerg_pares:
+        etiquetar_idx.add(max(emerg_pares, key=lambda t: t[1])[0])
+
+    for idx_off, idx_r in enumerate(range(fila_ini_7, fila_tot_7)):
         nom_comuna = str(ws7.cell(row=idx_r, column=1).value)
+        xv, yv = xs_vals[idx_off], ys_vals[idx_off]
+        col_pt = (
+            "15803D" if (xv >= umbral_x and yv >= umbral_y)
+            else ("1D4ED8" if (xv < umbral_x and yv >= umbral_y)
+            else ("D97706" if (xv >= umbral_x and yv < umbral_y) else "DC2626"))
+        )
         x_ref = Reference(ws7, min_col=15, min_row=idx_r, max_row=idx_r)
         y_ref = Reference(ws7, min_col=16, min_row=idx_r, max_row=idx_r)
         s_com = Series(y_ref, x_ref, title=nom_comuna)
         s_com.marker.symbol = "circle"
         s_com.marker.size = 7
-        s_com.marker.graphicalProperties.solidFill = "4472C4"
-        s_com.marker.graphicalProperties.line.solidFill = "2F5597"
+        s_com.marker.graphicalProperties.solidFill = col_pt
+        s_com.marker.graphicalProperties.line.solidFill = "FFFFFF"
         s_com.graphicalProperties.line.noFill = True
-
-        s_com.dLbls = DataLabelList()
-        s_com.dLbls.showSerName = True
-        s_com.dLbls.showVal = False
-        s_com.dLbls.showCatName = False
-        s_com.dLbls.showLegendKey = False
+        if idx_off in etiquetar_idx:
+            s_com.dLbls = DataLabelList()
+            s_com.dLbls.showSerName = True
+            s_com.dLbls.showVal = False
+            s_com.dLbls.showCatName = False
+            s_com.dLbls.showLegendKey = False
+            s_com.dLbls.dLblPos = "l" if xv > x_max_plot * 0.78 else "r"
         chart_silva.series.append(s_com)
 
     xv_ref = Reference(ws7, min_col=17, min_row=5, max_row=6)
     yv_ref = Reference(ws7, min_col=18, min_row=5, max_row=6)
     s_linea_v = Series(yv_ref, xv_ref, title="Promedio Regional X")
     s_linea_v.marker.symbol = "none"
-    s_linea_v.graphicalProperties.line.solidFill = "C00000"
-    s_linea_v.graphicalProperties.line.width = 22000
+    s_linea_v.graphicalProperties.line = LineProperties(solidFill="C00000", w=18000, prstDash="dash")
 
     xh_ref = Reference(ws7, min_col=17, min_row=7, max_row=8)
     yh_ref = Reference(ws7, min_col=18, min_row=7, max_row=8)
     s_linea_h = Series(yh_ref, xh_ref, title="Promedio Regional Y")
     s_linea_h.marker.symbol = "none"
-    s_linea_h.graphicalProperties.line.solidFill = "C00000"
-    s_linea_h.graphicalProperties.line.width = 22000
+    s_linea_h.graphicalProperties.line = LineProperties(solidFill="C00000", w=18000, prstDash="dash")
 
     chart_silva.series.append(s_linea_v)
     chart_silva.series.append(s_linea_h)
+
+    for r_anc, lbl_c, _, _ in anclas_cuad:
+        s_anc = Series(
+            Reference(ws7, min_col=18, min_row=r_anc, max_row=r_anc),
+            Reference(ws7, min_col=17, min_row=r_anc, max_row=r_anc),
+            title=lbl_c,
+        )
+        s_anc.marker.symbol = "none"
+        s_anc.graphicalProperties.line.noFill = True
+        s_anc.dLbls = DataLabelList()
+        s_anc.dLbls.showSerName = True
+        s_anc.dLbls.showVal = False
+        s_anc.dLbls.showCatName = False
+        s_anc.dLbls.showLegendKey = False
+        s_anc.dLbls.dLblPos = "ctr"
+        chart_silva.series.append(s_anc)
     ws7.add_chart(chart_silva, "I4")
 
     # Matriz 2x2 debajo del gráfico (I35:L46)
@@ -3332,7 +3472,7 @@ def compilar_excel_10_hojas(
 
     _autoajustar_columnas_hoja(ws9)
 
-    # HOJA 10: CONVERGENCIA
+    # HOJA 10: CONVERGENCIA (con gráficos nativos de Convergencia Beta y Curva de Lorenz)
     ws10 = wb.create_sheet("Convergencia")
     df_reat_excel = resultados["df_reat_resumen"].copy()
     df_reat_excel.columns = ["Indicador", f"Año {anio_0}", f"Año {anio_t}", "Variación", "Interpretación"]
@@ -3342,6 +3482,118 @@ def compilar_excel_10_hojas(
         sub_general,
         df_reat_excel,
     )
+
+    df_b_ex = resultados["df_beta_comunas"].sort_values(f"ln_Y_{anio_0}").reset_index(drop=True)
+    n_b_ex = len(df_b_ex)
+    if n_b_ex >= 3:
+        for ci_h in range(8, 16):
+            ws10.column_dimensions[get_column_letter(ci_h)].hidden = True
+
+        for i_b, rb in df_b_ex.iterrows():
+            rr = 5 + i_b
+            ws10.cell(row=rr, column=8, value=str(rb["Comuna"]))
+            ws10.cell(row=rr, column=9, value=float(rb[f"ln_Y_{anio_0}"]))
+            ws10.cell(row=rr, column=10, value=float(rb["Tasa_Crec_Anual_Log"]))
+        ws10.cell(row=5, column=11, value=float(df_b_ex[f"ln_Y_{anio_0}"].iloc[0]))
+        ws10.cell(row=5, column=12, value=float(df_b_ex["Prediccion_OLS"].iloc[0]))
+        ws10.cell(row=6, column=11, value=float(df_b_ex[f"ln_Y_{anio_0}"].iloc[-1]))
+        ws10.cell(row=6, column=12, value=float(df_b_ex["Prediccion_OLS"].iloc[-1]))
+
+        ch_beta = ScatterChart()
+        ch_beta.visible_cells_only = False
+        ch_beta.style = 2
+        _estilar_grafico_limpio(
+            ch_beta,
+            titulo=f"Convergencia Beta ({anio_0}-{anio_t}): β = {mb['beta']:.4f}, R² = {mb['r2']:.3f}, p = {mb['p_value']:.3f}",
+            x_title=f"Logaritmo nivel inicial ln(Y_{anio_0})",
+            y_title="Crecimiento anual logarítmico (%)",
+            legend_pos=None,
+        )
+        ch_beta.x_axis.number_format = "0.0"
+        ch_beta.y_axis.number_format = "0.0%"
+        x_b_min, x_b_max = float(df_b_ex[f"ln_Y_{anio_0}"].min()), float(df_b_ex[f"ln_Y_{anio_0}"].max())
+        ch_beta.x_axis.scaling.min = round(x_b_min - 0.6, 1)
+        ch_beta.x_axis.scaling.max = round(x_b_max + 0.8, 1)
+        ch_beta.width = 19.5
+        ch_beta.height = 13.0
+
+        s_ols = Series(
+            Reference(ws10, min_col=12, min_row=5, max_row=6),
+            Reference(ws10, min_col=11, min_row=5, max_row=6),
+            title="Recta OLS",
+        )
+        s_ols.marker.symbol = "none"
+        s_ols.graphicalProperties.line = LineProperties(solidFill="C00000", w=18000, prstDash="dash")
+        ch_beta.series.append(s_ols)
+
+        lbl_beta_idx = {0, 1, n_b_ex - 1, n_b_ex - 2, n_b_ex - 3}
+        for i_b in range(n_b_ex):
+            rr = 5 + i_b
+            nom_b = str(df_b_ex.loc[i_b, "Comuna"])
+            s_bp = Series(
+                Reference(ws10, min_col=10, min_row=rr, max_row=rr),
+                Reference(ws10, min_col=9, min_row=rr, max_row=rr),
+                title=nom_b,
+            )
+            s_bp.marker.symbol = "circle"
+            s_bp.marker.size = 7
+            s_bp.marker.graphicalProperties.solidFill = "1D4ED8"
+            s_bp.marker.graphicalProperties.line.solidFill = "FFFFFF"
+            s_bp.graphicalProperties.line.noFill = True
+            if i_b in lbl_beta_idx:
+                s_bp.dLbls = DataLabelList()
+                s_bp.dLbls.showSerName = True
+                s_bp.dLbls.showVal = False
+                s_bp.dLbls.showCatName = False
+                s_bp.dLbls.showLegendKey = False
+                s_bp.dLbls.dLblPos = "l" if i_b >= n_b_ex - 2 else "r"
+            ch_beta.series.append(s_bp)
+        ws10.add_chart(ch_beta, "A14")
+
+        lp0, ll0 = mb["lorenz_p_0"], mb["lorenz_l_0"]
+        lpt, llt = mb["lorenz_p_t"], mb["lorenz_l_t"]
+        n_lz = min(len(lp0), len(lpt))
+        for k_l in range(n_lz):
+            rr = 5 + k_l
+            ws10.cell(row=rr, column=13, value=float(lpt[k_l]))
+            ws10.cell(row=rr, column=14, value=float(ll0[k_l]))
+            ws10.cell(row=rr, column=15, value=float(llt[k_l]))
+
+        ch_lz = ScatterChart()
+        ch_lz.visible_cells_only = False
+        ch_lz.style = 2
+        _estilar_grafico_limpio(
+            ch_lz,
+            titulo=f"Curva de Lorenz Comunal ({anio_0} vs {anio_t})",
+            x_title="Proporción acumulada de comunas",
+            y_title="Proporción acumulada de ventas (UF)",
+            legend_pos="b",
+        )
+        ch_lz.x_axis.number_format = "0%"
+        ch_lz.y_axis.number_format = "0%"
+        ch_lz.x_axis.scaling.min = 0.0
+        ch_lz.x_axis.scaling.max = 1.0
+        ch_lz.y_axis.scaling.min = 0.0
+        ch_lz.y_axis.scaling.max = 1.0
+        ch_lz.width = 18.5
+        ch_lz.height = 13.0
+
+        r_lz_fin = 5 + n_lz - 1
+        x_lz_ref = Reference(ws10, min_col=13, min_row=5, max_row=r_lz_fin)
+        s_eq = Series(x_lz_ref, x_lz_ref, title="Equidad perfecta")
+        s_eq.marker.symbol = "none"
+        s_eq.graphicalProperties.line = LineProperties(solidFill="64748B", w=14000, prstDash="dash")
+
+        s_l0 = Series(Reference(ws10, min_col=14, min_row=5, max_row=r_lz_fin), x_lz_ref, title=f"Lorenz {anio_0}")
+        s_l0.marker.symbol = "none"
+        s_l0.graphicalProperties.line = LineProperties(solidFill="2563EB", w=22000)
+
+        s_lt = Series(Reference(ws10, min_col=15, min_row=5, max_row=r_lz_fin), x_lz_ref, title=f"Lorenz {anio_t}")
+        s_lt.marker.symbol = "none"
+        s_lt.graphicalProperties.line = LineProperties(solidFill="DC2626", w=22000)
+
+        ch_lz.series.extend([s_eq, s_l0, s_lt])
+        ws10.add_chart(ch_lz, "E14")
 
     if (incluir_ot or incluir_u6) and datos_ot_act is not None:
         estilos_ot = {
