@@ -682,6 +682,12 @@ def build_u3_pair(sl, box_l, box_r):
         ser1.marker.style = XL_MARKER_STYLE.NONE
         ser1.format.line.color.rgb = RGBColor(220, 38, 38); ser1.format.line.width = Pt(1.5)
         dash_series(ser1, "dash")
+    try:
+        ch1.category_axis.minimum_scale = 10.0
+        ch1.category_axis.maximum_scale = 20.0
+        ch1.category_axis.major_unit = 2.0
+    except Exception:
+        pass
 
     cd2 = XyChartData()
     se = cd2.add_series("Equidad perfecta"); se.add_data_point(0.0, 0.0); se.add_data_point(1.0, 1.0)
@@ -780,21 +786,23 @@ def build_u6_pair(sl, box_l, box_r):
     if not pack: return False, False
     (dims, cr, ig, ju), conv = pack
 
+    tildes_dim = {"Economia": "Economía", "Gestion Fiscal": "Gestión Fiscal"}
     cd1 = CategoryChartData()
-    cd1.categories = dims
+    cd1.categories = [tildes_dim.get(d, d) for d in dims]
     cd1.add_series("Pesos iguales", ig)
     cd1.add_series("Pesos justificados", ju)
     cd1.add_series("CRITIC", cr)
     ch1 = sl.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, *box_l, cd1).chart
     style_chart_base(ch1, "Ponderación por dimensión (año base 2017)", "", "Ponderación (%)")
     cols = [RGBColor(148, 163, 184), RGBColor(59, 130, 246), RGBColor(15, 41, 74)]
-    for idx_s, (ser, col) in enumerate(zip(ch1.series, cols)):
+    lbl_cols = [RGBColor(71, 85, 105), RGBColor(29, 78, 216), RGBColor(15, 41, 74)]
+    lbl_fmts = ['0"%"', '0"%"', '0.0"%"']
+    for idx_s, (ser, col, lcol, lfmt) in enumerate(zip(ch1.series, cols, lbl_cols, lbl_fmts)):
         ser.invert_if_negative = False
         ser.format.fill.solid(); ser.format.fill.fore_color.rgb = col
-        if idx_s == 2:
-            add_bar_value_labels(ser, fmt_str='0.0"%"', size_pt=6.0, color=RGBColor(15, 41, 74))
+        add_bar_value_labels(ser, fmt_str=lfmt, size_pt=5.5, color=lcol)
     try:
-        ch1.value_axis.minimum_scale = 0.0; ch1.value_axis.maximum_scale = 48.0
+        ch1.value_axis.minimum_scale = 0.0; ch1.value_axis.maximum_scale = 49.0
     except Exception:
         pass
 
