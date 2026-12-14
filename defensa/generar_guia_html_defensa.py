@@ -21,26 +21,33 @@ HTML_CONTENT = r"""<!doctype html>
   :root{
     --bg:#F8FAFC; --card:#FFFFFF; --text:#0F172A; --muted:#475569; --border:#E2E8F0;
     --navy:#0F294A; --accent:#1D4ED8; --ok:#059669; --warn:#D97706; --over:#DC2626;
-    --pill-bg:#EFF6FF; --pill-tx:#1E3A8A; --bridge-bg:#F1F5F9; --fs:17px;
+    --pill-bg:#EFF6FF; --pill-tx:#1E3A8A; --bridge-bg:#F1F5F9;
+    --gl-bg:#EFF6FF; --gl-tx:#1D4ED8; --gr-bg:#ECFEFF; --gr-tx:#0F766E;
+    --simple-bg:#FFFBEB; --simple-bd:#FDE68A; --simple-tx:#78350F;
+    --fs:17px;
   }
   body.dark{
     --bg:#0B1120; --card:#111827; --text:#F1F5F9; --muted:#94A3B8; --border:#1F2937;
     --navy:#38BDF8; --accent:#60A5FA; --pill-bg:#1E293B; --pill-tx:#93C5FD; --bridge-bg:#0F172A;
+    --gl-bg:#1E293B; --gl-tx:#60A5FA; --gr-bg:#134E4A; --gr-tx:#5EEAD4;
+    --simple-bg:#1E1B12; --simple-bd:#78350F; --simple-tx:#FDE68A;
   }
   *{box-sizing:border-box;}
   body{
     margin:0; background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Calibri,Arial,sans-serif;
-    font-size:var(--fs); line-height:1.58; padding-bottom:80px;
+    font-size:var(--fs); line-height:1.62; padding-bottom:84px;
     transition:background .2s,color .2s;
   }
+  body.hide-simple .simple-box{display:none;}
+
   .hud{
     position:sticky; top:0; z-index:100; background:var(--card);
     border-bottom:2px solid var(--border); box-shadow:0 4px 16px rgba(0,0,0,.06);
     padding:10px 16px;
   }
   .hud-in{
-    max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap;
+    max-width:980px; margin:0 auto; display:flex; flex-wrap:wrap;
     align-items:center; justify-content:space-between; gap:10px;
   }
   .timers{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
@@ -59,14 +66,17 @@ HTML_CONTENT = r"""<!doctype html>
   .ctrls{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .btn{
     border:1px solid var(--border); background:var(--card); color:var(--text);
-    padding:7px 12px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer;
+    padding:7px 11px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;
     transition:all .12s;
   }
   .btn:hover{border-color:var(--accent); color:var(--accent);}
   .btn.primary{background:#0F294A; color:#FFF; border-color:#0F294A;}
   .btn.primary:hover{background:#1D4ED8; border-color:#1D4ED8; color:#FFF;}
+  .btn.on{background:#FEF3C7; border-color:#F59E0B; color:#92400E;}
   body.dark .btn.primary{background:#2563EB; border-color:#2563EB;}
-  .bars{max-width:960px; margin:8px auto 0; display:grid; grid-template-columns:2fr 1fr; gap:8px;}
+  body.dark .btn.on{background:#451A03; border-color:#D97706; color:#FDE68A;}
+
+  .bars{max-width:980px; margin:8px auto 0; display:grid; grid-template-columns:2fr 1fr; gap:8px;}
   .bar-track{height:6px; background:var(--border); border-radius:999px; overflow:hidden;}
   .bar-fill{height:100%; width:0%; background:var(--navy); transition:width .25s linear, background .2s;}
   .bar-fill.slide{background:var(--ok);}
@@ -74,7 +84,7 @@ HTML_CONTENT = r"""<!doctype html>
   .bar-fill.slide.over{background:var(--over);}
 
   .nav-pills{
-    max-width:960px; margin:14px auto 4px; padding:0 16px;
+    max-width:980px; margin:14px auto 4px; padding:0 16px;
     display:flex; gap:6px; flex-wrap:wrap; align-items:center;
   }
   .npill{
@@ -85,10 +95,10 @@ HTML_CONTENT = r"""<!doctype html>
   body.dark .npill.active{background:#2563EB; border-color:#2563EB;}
   .npill.done{border-color:#10B981; color:#059669;}
 
-  .wrap{max-width:960px; margin:10px auto 0; padding:0 16px; display:flex; flex-direction:column; gap:14px;}
+  .wrap{max-width:980px; margin:10px auto 0; padding:0 16px; display:flex; flex-direction:column; gap:14px;}
   .card{
     background:var(--card); border:1px solid var(--border); border-left:5px solid var(--border);
-    border-radius:10px; padding:18px 22px; transition:all .22s ease; opacity:.48; cursor:pointer;
+    border-radius:10px; padding:18px 22px; transition:all .22s ease; opacity:.46; cursor:pointer;
   }
   .card:hover{opacity:.82;}
   .card.active{
@@ -96,44 +106,59 @@ HTML_CONTENT = r"""<!doctype html>
     transform:translateY(-1px);
   }
   body.dark .card.active{box-shadow:0 8px 24px rgba(0,0,0,.45);}
-  .card-hd{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .card-hd{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
   .sl-tag{font-size:12px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:var(--accent);}
   .sl-time{
     font-size:12px; font-weight:700; color:var(--muted); background:var(--bridge-bg);
     padding:3px 9px; border-radius:999px; font-variant-numeric:tabular-nums;
   }
-  .sl-title{font-size:1.18em; font-weight:800; margin:0 0 10px; color:var(--text);}
-  .idea{
-    font-size:.96em; font-weight:700; color:var(--navy); background:var(--pill-bg);
-    padding:8px 12px; border-radius:6px; margin-bottom:12px;
-  }
-  .script p{margin:0 0 9px;}
+  .sl-title{font-size:1.15em; font-weight:800; margin:0 0 10px; color:var(--text);}
+
+  .script p{margin:0 0 11px;}
   .script p:last-child{margin-bottom:0;}
+  .cue{
+    display:inline-block; font-size:.72em; font-weight:800; letter-spacing:.4px;
+    text-transform:uppercase; padding:2px 7px; border-radius:4px; margin-right:6px;
+    vertical-align:middle;
+  }
+  .cue.left{background:var(--gl-bg); color:var(--gl-tx); border:1px solid rgba(29,78,216,.25);}
+  .cue.right{background:var(--gr-bg); color:var(--gr-tx); border:1px solid rgba(15,118,110,.25);}
+  .cue.intro{background:var(--bridge-bg); color:var(--muted); border:1px solid var(--border);}
   .num{
     display:inline-block; background:var(--pill-bg); color:var(--pill-tx);
     font-weight:800; padding:0 6px; border-radius:4px; white-space:nowrap;
   }
+
+  .simple-box{
+    margin-top:12px; padding:10px 13px; border-radius:8px;
+    background:var(--simple-bg); border:1px solid var(--simple-bd); font-size:.86em;
+  }
+  .simple-hd{
+    font-size:.82em; font-weight:800; text-transform:uppercase; letter-spacing:.4px;
+    color:var(--simple-tx); margin-bottom:6px;
+  }
+  .simple-list{display:flex; flex-direction:column; gap:4px;}
+  .simple-item b{color:var(--simple-tx);}
+
   .bridge{
-    margin-top:12px; padding:8px 12px; border-radius:6px; background:var(--bridge-bg);
-    font-size:.9em; color:var(--muted); border-left:3px solid #94A3B8;
+    margin-top:11px; padding:8px 12px; border-radius:6px; background:var(--bridge-bg);
+    font-size:.88em; color:var(--muted); border-left:3px solid #94A3B8;
   }
   .bridge b{color:var(--text);}
 
-  .qa-box{
-    max-width:960px; margin:24px auto 0; padding:0 16px;
-  }
+  .qa-box{max-width:980px; margin:24px auto 0; padding:0 16px;}
   details{
     background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 18px;
   }
   summary{font-weight:800; cursor:pointer; color:var(--navy); font-size:1em;}
   .qa-grid{
-    margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:10px;
+    margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px;
   }
   .qa-item{
     background:var(--bridge-bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:.86em;
   }
   .qa-item h4{margin:0 0 4px; color:var(--accent); font-size:.95em;}
-  .hint{max-width:960px; margin:10px auto 0; padding:0 16px; font-size:12px; color:var(--muted);}
+  .hint{max-width:980px; margin:10px auto 0; padding:0 16px; font-size:12px; color:var(--muted);}
 </style>
 </head>
 <body>
@@ -156,6 +181,7 @@ HTML_CONTENT = r"""<!doctype html>
       <button class="btn" id="btn-prev" title="Flecha izquierda">◀ Ant.</button>
       <button class="btn" id="btn-next" title="Flecha derecha">Sig. ▶</button>
       <button class="btn" id="btn-reset" title="Tecla R">↺</button>
+      <button class="btn on" id="btn-simple" title="Mostrar u ocultar tarjetas 'En simple'">💡 Conceptos</button>
       <button class="btn" id="btn-fminus">A-</button>
       <button class="btn" id="btn-fplus">A+</button>
       <button class="btn" id="btn-theme">🌙</button>
@@ -168,37 +194,45 @@ HTML_CONTENT = r"""<!doctype html>
 </div>
 
 <div class="nav-pills" id="nav-pills"></div>
-<div class="hint">Atajos rápidos: <b>Espacio</b> = Iniciar/Pausar · <b>→ / ←</b> = Cambiar lámina · <b>R</b> = Reiniciar · Haz clic en cualquier tarjeta para saltar directo.</div>
+<div class="hint">Atajos: <b>Espacio</b> = Iniciar/Pausar · <b>→ / ←</b> = Cambiar lámina · <b>R</b> = Reiniciar · <b>💡 Conceptos</b> = prender/apagar definiciones rápidas.</div>
 
 <main class="wrap" id="slides-wrap"></main>
 
 <section class="qa-box">
   <details>
-    <summary>🛡️ Escudo Rápido: Preguntas probables del profesor (clic para desplegar)</summary>
+    <summary>🛡️ Escudo Rápido: Preguntas típicas del profe (explicadas en fácil)</summary>
     <div class="qa-grid">
       <div class="qa-item">
         <h4>¿Qué significa EE &gt; 0 y ED &lt; 0 en MADE (Concepción)?</h4>
-        <b>EE positivo</b> indica que la comuna concentra rubros que crecieron rápido a nivel regional (buena mezcla sectorial). <b>ED negativo</b> muestra que, dentro de esos mismos rubros, perdió ritmo relativo frente al promedio regional. Recuerda: <b>ET = EE + ED</b>.
+        <b>EE positivo</b> = «estás en buenos rubros»: la comuna concentra sectores que crecieron rápido en la región. <b>ED negativo</b> = dentro de esos mismos rubros, la comuna perdió ritmo frente al promedio regional. Siempre se cumple <b>ET = EE + ED</b>.
       </div>
       <div class="qa-item">
-        <h4>¿Cómo se calcula e interpreta el Multiplicador Básico (Mj)?</h4>
-        <b>Mj = Vj / Xj</b> (ventas totales divididas por ventas básicas exportables donde Qij &gt; 1). Si Vj = 80 y Xj = 20, entonces <b>Mj = 4,0</b>: cada 1 UF de base exportadora sostiene 4 UF de actividad total comunal.
+        <h4>¿Cómo se calcula y lee el Multiplicador Básico (Mj)?</h4>
+        <b>Mj = Vj / Xj</b> (ventas totales divididas por la base exportadora donde Qij &gt; 1). Ejemplo: si Vj = 80 y Xj = 20, entonces <b>Mj = 4,0</b> — cada 1 UF exportada sostiene 4 UF de actividad total en la comuna.
       </div>
       <div class="qa-item">
-        <h4>¿Por qué usar Theil además de Gini?</h4>
-        El <b>Índice de Theil (T)</b> es exactamente <b>descomponible de forma aditiva</b> en desigualdad <i>entre provincias</i> y desigualdad <i>dentro de cada provincia</i>, algo que Gini no hace de manera limpia.
+        <h4>¿Por qué mirar Theil además de Gini?</h4>
+        Porque el <b>Índice de Theil (T)</b> se puede <b>sumar y separar exactamente</b> en cuánta desigualdad existe <i>entre provincias</i> y cuánta existe <i>dentro de cada provincia</i>. Gini no tiene esa descomposición aditiva exacta.
       </div>
       <div class="qa-item">
-        <h4>¿Qué indica el signo de Beta (β)?</h4>
-        <b>β &lt; 0</b> (pendiente negativa) = <b>convergencia</b> (los rezagados crecen más rápido). <b>β &gt; 0</b> = <b>divergencia</b> (los líderes se escapan). Y ojo: convergencia β es necesaria, pero no garantiza convergencia σ.
+        <h4>¿Cómo leo el signo de Beta (β)?</h4>
+        <b>β negativo (&lt; 0)</b> = <b>convergencia</b> (los más chicos crecen porcentualmente más rápido). <b>β positivo (&gt; 0)</b> = <b>divergencia</b> (los grandes se escapan). Y ojo: que haya convergencia β no garantiza por sí sola que baje la dispersión σ.
       </div>
       <div class="qa-item">
-        <h4>¿Diferencia entre SPL vs Clúster y tipos de Upgrading?</h4>
-        Un <b>SPL</b> suma institucionalidad, universidades, gremios y gobernanza territorial (no solo empresas juntas). En CEPAL: mejoras técnicas en la misma madera = <b>escalamiento de proceso</b>; pasar a CLT/remanufactura = <b>producto / funcional</b>.
+        <h4>¿Diferencia entre Clúster y SPL (Dini 2010)?</h4>
+        Un <b>Clúster</b> agrupa empresas del mismo rubro en un territorio. Un <b>SPL (Sistema Productivo Local)</b> va más allá: suma instituciones públicas, universidades, gremios y gobernanza territorial trabajando juntos.
       </div>
       <div class="qa-item">
-        <h4>¿Normalización negativa y valores &gt; 1 en CRITIC 2024?</h4>
-        En variables negativas (pobreza, dependencia FCM) se usa <b>(Máx − x) / (Máx − Mín)</b>: menor valor da mayor puntaje. Al dejar fija la base 2017 sin recortar, si una comuna supera en 2024 el mejor registro de 2017 obtiene <b>&gt; 1,0</b> (avance real medible).
+        <h4>¿Escalamiento de proceso vs. funcional (CEPAL)?</h4>
+        Si un aserradero compra mejores secadores o sierras para producir la <i>misma</i> madera más barata y con menos merma, eso es <b>escalamiento de proceso</b>. Si da el salto a remanufactura o madera estructural CLT, eso es <b>escalamiento de producto / funcional</b>.
+      </div>
+      <div class="qa-item">
+        <h4>¿Qué hago en Rondinelli si un servicio está en las 10 comunas?</h4>
+        Si algo como «Farmacia» aparece en todas (frecuencia = 10/10), no distingue jerarquía entre ciudades. Según Guttman, se <b>reemplaza por un servicio más especializado</b> que sí diferencie polos grandes de comunas chicas.
+      </div>
+      <div class="qa-item">
+        <h4>¿Normalización negativa y puntajes &gt; 1 en CRITIC 2024?</h4>
+        En variables donde «menos es mejor» (pobreza o dependencia del FCM) se invierte la fórmula: <b>(Máx − x) / (Máx − Mín)</b>. Y como dejamos fijos el mínimo y máximo de 2017 sin recortar, si una comuna supera en 2024 la mejor marca de 2017 obtiene <b>&gt; 1,0</b> (mejora real medible).
       </div>
     </div>
   </details>
@@ -209,111 +243,142 @@ const SLIDES = [
   {
     num: 1, sec: 15, tag: "Lámina 1 · Portada",
     title: "Diagnóstico económico y territorial de la Región del Biobío (2014–2024)",
-    idea: "Objetivo: conectar las 6 unidades del semestre para explicar cómo crece, se organiza y se desarrolla el Biobío.",
     paras: [
-      "Buenos días profesor y compañeros. Junto a Oliver presentamos nuestro diagnóstico económico y territorial de la <span class='num'>Región del Biobío</span> entre <span class='num'>2014 y 2024</span>, integrando las seis unidades del semestre sobre sus <span class='num'>33 comunas</span>."
+      "Hola, buenos días profesor y compañeros. Con Oliver vamos a presentar nuestro diagnóstico económico y territorial de la <span class='num'>Región del Biobío</span> entre <span class='num'>2014 y 2024</span>, conectando las seis unidades del semestre sobre sus <span class='num'>33 comunas</span>."
     ],
-    bridge: "Partimos contextualizando la base de datos y las metodologías que sostienen el diagnóstico."
+    simple: [
+      ["Hilo conductor", "No son 6 temas sueltos: vamos a contar una sola historia — cómo crece, se concentra, se conecta y se desarrolla el Biobío."]
+    ],
+    bridge: "Partimos contextualizando el territorio, las fuentes y las herramientas que usamos."
   },
   {
     num: 2, sec: 45, tag: "Lámina 2 · Materiales y Métodos",
-    title: "Territorio analizado, 4 fuentes oficiales y 6 unidades integradas",
-    idea: "33 comunas, 3 provincias, 4 fuentes oficiales trazables y 100% de resultados replicados en Excel y R.",
+    title: "Territorio analizado, 4 fuentes oficiales y hoja de ruta",
     paras: [
-      "Analizamos las <span class='num'>33 comunas</span> de las provincias de Concepción, Biobío y Arauco, cuya población subió de <span class='num'>1.556.805</span> en 2017 a <span class='num'>1.613.059</span> habitantes en 2024.",
-      "Trabajamos con cuatro fuentes oficiales: <span class='num'>SII</span> para ventas en UF, empresas y empleo; <span class='num'>INE</span> (Censos 2017 y 2024); <span class='num'>SINIM-SUBDERE y MDSF</span> para salud, gestión fiscal y pobreza; más la red de actores forestales <span class='num'>PymeMad</span>.",
-      "Aplicamos la ruta completa del curso: Silva Lira, MADE, Qij, Qr/CRr, convergencia β/σ, Lorenz, Gini, Theil, Hannah-Kay, redes Dini-CEPAL, IP4, Rondinelli, aislamiento vial y el índice multidimensional CRITIC."
+      "<span class='cue intro'>Columna 1</span> Partiendo por el contexto: a la izquierda está el territorio, las <span class='num'>33 comunas</span> de Concepción, Biobío y Arauco, que crecieron de <span class='num'>1.556.805</span> a <span class='num'>1.613.059 habitantes</span> entre 2017 y 2024.",
+      "<span class='cue intro'>Columna 2</span> Al centro están nuestras cuatro fuentes oficiales: <span class='num'>SII</span> en ventas y empleo, <span class='num'>Censos INE</span>, <span class='num'>SINIM-SUBDERE y MDSF</span> en salud, finanzas y pobreza, más la red forestal <span class='num'>PymeMad</span>.",
+      "<span class='cue intro'>Columna 3</span> Y a la derecha la hoja de ruta: iremos desde crecimiento y especialización hasta disparidades, redes productivas, ordenamiento territorial y desarrollo multidimensional."
     ],
-    bridge: "Con esa base metodológica, entramos a la Unidad 1 para ver cómo creció la región en estos diez años."
+    simple: [
+      ["Por qué importa esta lámina", "Demuestra trazabilidad: todos los gráficos salen de bases oficiales replicadas en Excel y R (nada inventado)."]
+    ],
+    bridge: "Con esa base lista, entramos a la Unidad 1 para ver cuánto y cómo creció la región."
   },
   {
     num: 3, sec: 50, tag: "Lámina 3 · Unidad 1: Crecimiento Económico",
     title: "Expansión regional de 15,9% con 3 comunas dinámicas y 27 emergentes",
-    idea: "Crecimiento moderado en agregado, pero liderado por competitividad local fuera del Gran Concepción.",
     paras: [
-      "Entre 2014 y 2024, las ventas del Biobío pasaron de <span class='num'>786,1</span> a <span class='num'>910,8 millones de UF</span>, lo que equivale a <span class='num'>+15,9%</span> acumulado (<span class='num'>1,48%</span> promedio anual).",
-      "En la tipología de <b>Silva Lira</b> tenemos solo <span class='num'>3 comunas dinámicas</span> (Concepción, Los Ángeles y Talcahuano), <span class='num'>27 emergentes</span> que crecen rápido desde bases bajas, <span class='num'>1 estancada</span> (Arauco, líder per cápita con <span class='num'>3.053,6 UF/hab.</span> pero con variación negativa) y <span class='num'>2 en retroceso</span> (San Pedro de la Paz y Los Álamos).",
-      "Al abrir el crecimiento con <b>MADE</b>, Concepción se explica por su mezcla sectorial (<span class='num'>efecto estructural</span>), mientras que el salto de comunas como Los Ángeles depende fuertemente de competitividad local (<span class='num'>efecto diferencial</span>)."
+      "En la Unidad 1, las ventas del Biobío crecieron <span class='num'>15,9%</span> en diez años —de <span class='num'>786,1</span> a <span class='num'>910,8 millones de UF</span>—, a un ritmo de <span class='num'>1,48% anual</span>.",
+      "<span class='cue left'>◀ Gráfica izq.</span> En la gráfica de la izquierda, <b>Silva Lira</b> cruza cuánto vende cada comuna por habitante contra qué tan rápido crece: solo <span class='num'>3 son dinámicas</span> (Concepción, Los Ángeles y Talcahuano), <span class='num'>27 son emergentes</span>, <b>Arauco</b> queda estancada pese a liderar per cápita (<span class='num'>3.053,6 UF</span>) y <span class='num'>2 están en retroceso</span> (San Pedro de la Paz y Los Álamos).",
+      "<span class='cue right'>▶ Gráfica der.</span> Si saltamos a la derecha, el <b>MADE</b> explica por qué: la barra azul (<b>efecto estructural</b>) muestra si sus rubros crecieron bien en la región, como en Concepción; la naranja (<b>efecto diferencial</b>) mide competitividad local, que es justo lo que dispara a Los Ángeles."
     ],
-    bridge: "Ahora, ¿cómo se distribuyen esos rubros en el espacio? Eso lo muestra la Unidad 2."
+    simple: [
+      ["Silva Lira (2×2)", "Cruza nivel de ventas/hab. (eje X, corte 564,6 UF) vs. crecimiento (eje Y, corte 1,48%): Dinámica (+,+), Emergente (-,+), Estancada (+,-), Retroceso (-,-)."],
+      ["MADE (EE vs. ED)", "Efecto Estructural (azul) = ventaja por tener buenos rubros. Efecto Diferencial (naranjo) = desempeño propio/competitividad de la comuna."]
+    ],
+    bridge: "Ahora, ¿en qué rubros se especializa cada comuna? Pasemos a la Unidad 2."
   },
   {
     num: 4, sec: 50, tag: "Lámina 4 · Unidad 2: Espacio y Economía",
     title: "Especialización productiva marcada y división centro–periferia",
-    idea: "Economías de aglomeración en el Gran Concepción frente a especialización agroforestal en Biobío y Arauco.",
     paras: [
-      "En especialización relativa, <span class='num'>San Rosendo</span> lidera en 2024 con <span class='num'>Qr = 0,705</span>, mientras <span class='num'>San Pedro de la Paz</span> registra la mayor reestructuración de la década con <span class='num'>CRr = 0,757</span>.",
-      "El mapa de cocientes de localización (<span class='num'>Qij &gt; 1</span>) dibuja con nitidez la geografía productiva: enseñanza (<span class='num'>3,1</span>), comercio y servicios se concentran en Concepción, transporte en Talcahuano (<span class='num'>2,1</span>) y manufactura en Arauco (<span class='num'>2,5</span>), frente a rubros silvoagropecuarios en Biobío y Arauco.",
-      "Esto confirma el peso de las <b>economías de aglomeración</b> en el polo metropolitano y mayores costos de acceso para las comunas periféricas."
+      "<span class='cue left'>◀ Gráfica izq.</span> Ahora miramos cómo se reparte la actividad en el espacio. A la izquierda cruzamos <b>Qr</b> abajo —qué tan concentrada está una comuna en pocos rubros, donde lidera <span class='num'>San Rosendo (0,705)</span>— con <b>CRr</b> arriba —cuánto cambió su mezcla productiva en la década, encabezado por <span class='num'>San Pedro de la Paz (0,757)</span>.",
+      "<span class='cue right'>▶ Gráfica der.</span> Al pasar al mapa de calor de la derecha vemos el cociente <b>Qij</b>: cada cuadro sobre <span class='num'>1</span> indica especialización local. En rojo oscuro destacan enseñanza (<span class='num'>3,1</span>) y servicios en Concepción, transporte en Talcahuano (<span class='num'>2,1</span>) e industria en Arauco (<span class='num'>2,5</span>), frente al perfil agroforestal del interior, mostrando <b>economías de aglomeración</b> en el centro y costos de acceso en la periferia."
     ],
-    bridge: "La pregunta clave que sigue en la Unidad 3 es si esa concentración está cerrando o ampliando las brechas."
+    simple: [
+      ["Qr (Especialización)", "Va de 0 a 1: cerca de 0 = comuna diversificada parecida a la región; cerca de 1 = depende mucho de pocos rubros."],
+      ["CRr (Reestructuración)", "Mide cuánto se movió la composición de rubros entre 2014 y 2024 (más alto = mayor cambio sectorial)."],
+      ["Qij > 1 (Localización)", "Significa que ese rubro pesa más en la comuna que en el promedio regional → genera base exportadora."]
+    ],
+    bridge: "Con esa concentración a la vista, la pregunta lógica en la Unidad 3 es si las brechas se están cerrando."
   },
   {
     num: 5, sec: 55, tag: "Lámina 5 · Unidad 3: Disparidades y Convergencia",
     title: "Alta concentración (Gini 0,774) con señal de convergencia beta",
-    idea: "Las comunas pequeñas crecen proporcionalmente más rápido, pero el peso económico sigue muy concentrado.",
     paras: [
-      "La regresión de <b>convergencia beta</b> sobre ventas comunales entrega una pendiente negativa y significativa: <span class='num'>β = -0,0169</span> (<span class='num'>R² = 0,468</span>; <span class='num'>p = 0,000</span>), indicando que las comunas de menor tamaño inicial crecieron a tasas mayores.",
-      "En paralelo, la dispersión logarítmica cayó de <span class='num'>σ = 2,193</span> a <span class='num'>1,864</span> y el coeficiente de Gini bajó levemente de <span class='num'>0,798</span> a <span class='num'>0,774</span> (<span class='num'>Theil = 1,224</span>).",
-      "Sin embargo, la curva de Lorenz y el índice de <b>Hannah-Kay</b> (<span class='num'>HK = 6,59</span>) muestran que la actividad de las 33 comunas sigue operando como si existieran solo <span class='num'>6,6 polos</span> equivalentes. Convergencia β es señal positiva, pero el cierre es lento."
+      "Con esa concentración a la vista, la Unidad 3 pregunta si las brechas se cierran.",
+      "<span class='cue left'>◀ Gráfica izq.</span> A la izquierda vemos la <b>convergencia beta</b>: cruza el tamaño inicial en 2014 contra la tasa de crecimiento. La línea roja cae hacia la derecha (<span class='num'>β = -0,0169</span>; <span class='num'>p = 0,000</span>); ese signo negativo indica que las comunas más chicas crecieron porcentualmente más rápido, bajando además la dispersión <span class='num'>σ de 2,193 a 1,864</span>.",
+      "<span class='cue right'>▶ Gráfica der.</span> Pero al saltar a la <b>Curva de Lorenz</b> a la derecha vemos la otra cara: cuanto más se curva lejos de la diagonal punteada, mayor desigualdad hay. El <b>Gini</b> bajó apenas de <span class='num'>0,798 a 0,774</span> (<span class='num'>Theil 1,224</span>) y <b>Hannah-Kay</b> (<span class='num'>6,59</span>) muestra que todo sigue operando como unos <span class='num'>6,6 polos</span>."
     ],
-    bridge: "Para entender cómo las pymes fuera del polo pueden ganar escala, pasamos a la Unidad 4 con la red PymeMad."
+    simple: [
+      ["Convergencia β vs. σ", "β negativo = las comunas más pequeñas crecen más rápido. σ bajando = la brecha real entre comunas se achica."],
+      ["Gini y Lorenz", "Gini 0 = igualdad perfecta (diagonal); Gini 1 = una sola comuna tiene todo. 0,774 sigue siendo alta concentración."],
+      ["Hannah-Kay (HK = 6,59)", "Traduce la concentración a 'número equivalente de polos': de 33 comunas, el peso económico equivale a 6,6 polos."]
+    ],
+    bridge: "¿Cómo pueden ganar escala las pymes fuera de esos 6 polos? La Unidad 4 lo analiza en terreno."
   },
   {
     num: 6, sec: 55, tag: "Lámina 6 · Unidad 4: Sistemas Productivos Locales",
     title: "Red forestal PymeMad: alta densidad (67,9%) y liderazgo compartido",
-    idea: "Cooperación horizontal sólida que reduce vulnerabilidad y abre la puerta al escalamiento hacia CLT.",
     paras: [
-      "Modelamos la red forestal-maderera de <b>PymeMad Biobío</b> con <span class='num'>8 actores</span> y <span class='num'>19 vínculos activos</span>, logrando una densidad de <span class='num'>D = 67,9%</span>, señal de cooperación horizontal sostenida.",
-      "El gradiente de concentración moderado (<span class='num'>GC = 23,8%</span>) muestra un <b>liderazgo compartido</b> entre el Gremio PymeMad y Remanufactura/CLT (<span class='num'>k = 6</span> cada uno), reduciendo el riesgo de depender de una sola gran empresa ancla.",
-      "Desde el enfoque de cadenas de valor de <b>CEPAL</b>, el reto principal es el <b>escalamiento funcional</b>: avanzar desde madera aserrada básica hacia remanufactura, madera estructural <span class='num'>CLT</span> y compras conjuntas de trozas."
+      "¿Cómo ganan escala las pymes fuera de esos polos? La Unidad 4 lo muestra en la red forestal <b>PymeMad</b>.",
+      "<span class='cue left'>◀ Gráfica izq.</span> En el grafo de la izquierda vemos <span class='num'>8 actores</span> unidos por <span class='num'>19 vínculos activos</span>. Eso da una <b>densidad de 67,9%</b>: casi 7 de cada 10 conexiones posibles existen de verdad, reflejando cooperación horizontal sostenida.",
+      "<span class='cue right'>▶ Gráfica der.</span> Si pasamos a las barras de <b>centralidad</b> a la derecha, el <b>gradiente de concentración</b> es moderado (<span class='num'>23,8%</span>): el liderazgo se reparte entre el Gremio PymeMad y Remanufactura/CLT (<span class='num'>6 vínculos</span> cada uno), sin depender de una sola gran empresa ancla. Según <b>CEPAL</b>, el reto es <b>escalamiento funcional</b> hacia remanufactura y madera estructural <span class='num'>CLT</span>."
     ],
-    bridge: "Pero el tejido productivo necesita soporte urbano y vial; por eso revisamos el ordenamiento territorial en la Unidad 5."
+    simple: [
+      ["Densidad (D = 67,9%)", "Vínculos existentes divididos por todos los vínculos posibles: mientras más alta, mayor tejido y confianza en la red."],
+      ["Gradiente de Concentración (23,8%)", "Mide si un solo actor acapara todo el poder. 23,8% es sano: liderazgo compartido y menos vulnerabilidad."],
+      ["Escalamiento funcional (CEPAL)", "Dejar de vender solo madera aserrada básica para pasar a mayor valor agregado (remanufactura y CLT)."]
+    ],
+    bridge: "Pero el tejido productivo necesita ciudades y caminos que lo sostengan; eso revisamos en la Unidad 5."
   },
   {
     num: 7, sec: 55, tag: "Lámina 7 · Unidad 5: Ordenamiento Territorial",
     title: "Sistema urbano bicéntrico pero con 89,6% de aislamiento vial promedio",
-    idea: "Concepción y Los Ángeles lideran servicios productivos, mientras la cordillera y Arauco quedan desconectadas.",
     paras: [
-      "Con <span class='num'>1.613.059 habitantes</span> en 2024, el índice de primacía de 4 ciudades (<span class='num'>IP4 = 0,445</span>, valor 0) clasifica al sistema urbano como <b>muy disperso</b>, lejos de una primacía única.",
-      "La matriz de <b>Rondinelli</b> en servicios a la producción confirma una clara <b>estructura bicéntrica</b>: <span class='num'>Concepción</span> y <span class='num'>Los Ángeles</span> empatan en la cima con <span class='num'>176,9 puntos</span>, muy por sobre comunas vecinas como Hualpén, Penco o Lota.",
-      "Al cruzar con conectividad vial directa asfaltada, el aislamiento promedio llega a <span class='num'>89,6%</span>: Los Ángeles es la mejor conectada (<span class='num'>68,8%</span>), frente al rezago crítico de <span class='num'>Alto Biobío</span> y <span class='num'>Tomé</span> (<span class='num'>96,9%</span>)."
+      "En la Unidad 5 evaluamos el soporte urbano y vial. El índice de primacía <span class='num'>IP4 da 0,445</span>, clasificando al sistema urbano como <b>muy disperso</b>: no manda una sola ciudad.",
+      "<span class='cue left'>◀ Gráfica izq.</span> A la izquierda, la matriz de <b>Rondinelli</b> mide cuántos servicios productivos clave —bancos, SII, Sercotec, CORFO— reúne cada ciudad. Arriba a la derecha empatan dos polos: <span class='num'>Concepción y Los Ángeles</span> con <span class='num'>176,9 puntos</span>, muy lejos del resto.",
+      "<span class='cue right'>▶ Gráfica der.</span> Y al saltar a las barras de la derecha vemos el <b>aislamiento vial</b>: el porcentaje de comunas sin ruta pavimentada directa. El promedio llega a <span class='num'>89,6%</span>: arriba en verde lidera <span class='num'>Los Ángeles (68,8%)</span>, mientras abajo en rojo <span class='num'>Alto Biobío y Tomé</span> alcanzan <span class='num'>96,9%</span>."
     ],
-    bridge: "¿Cómo se traduce todo esto en bienestar integral? Lo medimos en la Unidad 6 con el índice CRITIC."
+    simple: [
+      ["Primacía IP4 (0,445)", "Compara la población de la ciudad #1 contra la suma de #2 + #3 + #4. Al ser bajo (0,445), no hay macrocefalia única."],
+      ["Rondinelli (176,9 pts)", "Pondera servicios raros con más puntaje: mide jerarquía funcional real y confirma el Biobío bicéntrico."],
+      ["Aislamiento vial (89,6%)", "Porcentaje de pares comunales sin conexión directa asfaltada (0 = conectado, 1 = desconectado)."]
+    ],
+    bridge: "¿Cómo se refleja toda esta foto económica y vial en el bienestar real de las personas? Lo mide la Unidad 6."
   },
   {
     num: 8, sec: 60, tag: "Lámina 8 · Unidad 6: Desarrollo Económico (CRITIC)",
     title: "CRITIC (2017–2024): Salud concentra 40,5% del peso y se cierran brechas",
-    idea: "Mejora generalizada en desarrollo multidimensional, con fuerte convergencia beta y caída en la dispersión.",
     paras: [
-      "Construimos un índice multidimensional con <span class='num'>4 dimensiones</span> y <span class='num'>10 variables oficiales</span> normalizadas Mín–Máx sobre base fija <span class='num'>2017</span> (escala 0 a 100), para medir avances reales en el tiempo.",
-      "El método objetivo <b>CRITIC</b> asigna el mayor peso a <span class='num'>Salud (40,52%)</span>, seguida de <span class='num'>Gestión Fiscal (26,07%)</span>, Economía (<span class='num'>18,23%</span>) y Bienestar Social (<span class='num'>15,18%</span>).",
-      "El promedio regional saltó de <span class='num'>34,9</span> a <span class='num'>49,2 puntos</span>; en 2024 lidera <span class='num'>Concepción (70,1)</span> y cierra <span class='num'>Tirúa (32,0)</span>. Además, el coeficiente de variación cayó de <span class='num'>0,303</span> a <span class='num'>0,191</span> y la regresión beta confirma convergencia fuerte (<span class='num'>β = -0,0773</span>; <span class='num'>R² = 0,624</span>; <span class='num'>p = 0,000</span>)."
+      "Finalmente, la Unidad 6 integra <span class='num'>4 dimensiones</span> y <span class='num'>10 variables oficiales</span> en el índice <b>CRITIC</b>, normalizado sobre base fija <span class='num'>2017</span> para medir avances reales.",
+      "<span class='cue left'>◀ Gráfica izq.</span> En las columnas de la izquierda comparamos tres ponderaciones. <b>CRITIC</b> asigna pesos objetivos dando más importancia a las dimensiones con mayor variabilidad y menor redundancia: por eso <span class='num'>Salud</span> concentra <span class='num'>40,5%</span> del peso y <span class='num'>Gestión Fiscal 26,1%</span>.",
+      "<span class='cue right'>▶ Gráfica der.</span> Al pasar a la gráfica de la derecha vemos su <b>convergencia beta</b>: el promedio regional saltó de <span class='num'>34,9 a 49,2 puntos</span> —lidera <span class='num'>Concepción (70,1)</span> y cierra <span class='num'>Tirúa (32,0)</span>—. La recta roja cae con fuerza (<span class='num'>β = -0,0773</span>; <span class='num'>R² = 0,624</span>) y el CV bajó de <span class='num'>0,303 a 0,191</span>: aquí las brechas sí se están cerrando."
     ],
-    bridge: "Con las seis unidades sobre la mesa, resumimos el diagnóstico integrado en cuatro puntos."
+    simple: [
+      ["Método CRITIC", "Pondera sin sesgo humano: una dimensión pesa más si tiene mucha dispersión entre comunas y aporta información distinta (baja correlación)."],
+      ["Base fija 2017 (0–100)", "Fijar los mínimos/máximos de 2017 permite comparar 2017 vs. 2024 con la misma regla y ver progreso absoluto real."],
+      ["CV cayendo (0,303 → 0,191)", "Coeficiente de variación menor = comunas más parejas en desarrollo multidimensional."]
+    ],
+    bridge: "Con las seis unidades conectadas, cerramos el diagnóstico en tres ideas clave."
   },
   {
     num: 9, sec: 40, tag: "Lámina 9 · Síntesis del Diagnóstico",
     title: "Un mismo diagnóstico: bicentralidad, concentración y brecha vial",
-    idea: "Las comunas con menor competitividad local son las mismas que sufren aislamiento vial y menor puntaje CRITIC.",
     paras: [
-      "En síntesis, el Biobío opera de forma <b>bicéntrica</b> —Gran Concepción y Los Ángeles— frente a un aislamiento vial de <span class='num'>89,6%</span> en la periferia y cordillera.",
-      "Aunque las ventas siguen concentradas (<span class='num'>Gini 0,774</span>; <span class='num'>HK 6,6</span>), el desarrollo multidimensional mejora de forma amplia (<span class='num'>34,9 a 49,2 pts</span>) y la experiencia de <b>PymeMad</b> prueba que la cooperación horizontal da escala a las pymes.",
-      "El punto crítico transversal es que rezago productivo, desconexión vial y brechas sociales se superponen en los mismos territorios."
+      "Juntando las seis unidades, el diagnóstico converge en una sola idea: el Biobío es <b>bicéntrico</b> —Gran Concepción y Los Ángeles— frente a casi <span class='num'>90% de aislamiento vial</span> en la periferia y cordillera.",
+      "Las ventas siguen concentradas (<span class='num'>Gini 0,774</span> y <span class='num'>6,6 polos</span>), pero el desarrollo multidimensional mejora ampliamente en <b>CRITIC</b> (<span class='num'>34,9 a 49,2 pts</span>) y <b>PymeMad</b> prueba que asociarse permite competir mejor.",
+      "La alerta central es que las comunas con menor competitividad local coinciden exactamente con mayor aislamiento vial y menores puntajes en salud y gestión fiscal."
     ],
-    bridge: "Por eso cerramos con cuatro propuestas concretas y sus actores responsables."
+    simple: [
+      ["Clímax de la exposición", "Aquí demuestras integración: las 6 unidades no se contradicen, se refuerzan apuntando a los mismos territorios rezagados."]
+    ],
+    bridge: "Y frente a ese diagnóstico integrado, proponemos cuatro líneas concretas de acción."
   },
   {
     num: 10, sec: 55, tag: "Lámina 10 · Propuestas y Cierre",
     title: "Cuatro ejes de intervención con actores públicos y privados",
-    idea: "Cada recomendación ataca una brecha medida y asigna responsables claros para su implementación.",
     paras: [
-      "<b>1. Fomento productivo y diversificación:</b> programas de proveedores locales en comunas emergentes y rezagadas fuera del Gran Concepción (<span class='num'>GORE/FNDR, CORFO, SERCOTEC y municipios</span>).",
-      "<b>2. Escalamiento forestal-maderero:</b> centros de remanufactura, certificación estructural <span class='num'>CLT</span> y compras conjuntas de trozas para aserraderos pymes (<span class='num'>PymeMad, INFOR, universidades y CORFO</span>).",
-      "<b>3. Conectividad vial vía PROT:</b> priorizar pavimentación y enlaces directos donde el aislamiento supera <span class='num'>90%</span> (Alto Biobío y Arauco) y descentralizar servicios hacia nodos intermedios (<span class='num'>MOP, GORE, SUBDERE y MINVU</span>).",
-      "<b>4. Inversión social y fiscal guiada por CRITIC:</b> focalizar Salud y gestión municipal en comunas rezagadas como <span class='num'>Tirúa (32,0 pts)</span>, evaluando cierre de brechas en cada ciclo censal (<span class='num'>GORE, SUBDERE, MDSF y MINSAL</span>). Muchas gracias, quedamos atentos a sus preguntas."
+      "Para cerrar, proponemos cuatro ejes concretos con responsables claros:",
+      "<b>Primero</b>, fomento productivo y proveedores locales para las <span class='num'>27 comunas emergentes</span> y las rezagadas, con <span class='num'>GORE Biobío (FNDR), CORFO, SERCOTEC y municipios</span>.",
+      "<b>Segundo</b>, escalamiento forestal hacia remanufactura, certificación <span class='num'>CLT</span> y compras conjuntas de trozas, articulando a <span class='num'>PymeMad, INFOR, universidades y CORFO</span>.",
+      "<b>Tercero</b>, usar el <b>PROT</b> para pavimentar rutas donde el aislamiento supera el <span class='num'>90%</span> —como Alto Biobío y Arauco— y descentralizar servicios, junto a <span class='num'>MOP, GORE, SUBDERE y MINVU</span>.",
+      "<b>Y cuarto</b>, focalizar inversión en Salud y gestión municipal donde CRITIC marca mayor rezago, como <span class='num'>Tirúa (32,0 puntos)</span>, midiendo avances en cada censo con <span class='num'>GORE, SUBDERE, MDSF y MINSAL</span>. Muchas gracias, quedamos atentos a sus preguntas."
     ],
-    bridge: "Fin de la exposición (8:00). Si el profesor pide un cálculo o tabla, usa los botones blancos de cada lámina para saltar directo al Excel."
+    simple: [
+      ["Cierre impecable", "Cada propuesta responde a una unidad específica (U1-U2 → Fomento; U4 → CLT; U5 → PROT vial; U6 → CRITIC en Tirúa) y nombra al actor que financia y ejecuta."]
+    ],
+    bridge: "Listo (8:00). Si el profesor pregunta por un dato o fórmula, usa los botones blancos al pie de cada lámina para abrir la pestaña exacta en Excel."
   }
 ];
 
@@ -348,6 +413,14 @@ SLIDES.forEach((s, idx) => {
   np.onclick = () => goTo(idx, true);
   navEl.appendChild(np);
 
+  const simpleHtml = (s.simple && s.simple.length) ? `
+    <div class="simple-box">
+      <div class="simple-hd">💡 En simple, ¿qué significa cada cosa aquí?</div>
+      <div class="simple-list">
+        ${s.simple.map(([k, v]) => `<div class="simple-item"><b>${k}:</b> ${v}</div>`).join("")}
+      </div>
+    </div>` : "";
+
   const card = document.createElement("article");
   card.className = "card" + (idx === 0 ? " active" : "");
   card.id = "slide-" + idx;
@@ -357,8 +430,8 @@ SLIDES.forEach((s, idx) => {
       <span class="sl-time">⏱ ${s.sec}s · ${ini} – ${fin}</span>
     </div>
     <h2 class="sl-title">${s.title}</h2>
-    <div class="idea">💡 ${s.idea}</div>
     <div class="script">${s.paras.map(p => `<p>${p}</p>`).join("")}</div>
+    ${simpleHtml}
     <div class="bridge"><b>Puente →</b> ${s.bridge}</div>
   `;
   card.onclick = () => { if (curIdx !== idx) goTo(idx, false); };
@@ -375,9 +448,7 @@ function updateUI() {
   const tSl = document.getElementById("t-slide");
   tSl.textContent = fmtClock(remSlide);
 
-  const bGlob = document.getElementById("bar-global");
-  bGlob.style.width = Math.min(100, (elapsedGlobal / TOTAL_SEC) * 100) + "%";
-
+  document.getElementById("bar-global").style.width = Math.min(100, (elapsedGlobal / TOTAL_SEC) * 100) + "%";
   const bSl = document.getElementById("bar-slide");
   bSl.style.width = Math.min(100, (elapsedSlide / targetSlide) * 100) + "%";
 
@@ -445,6 +516,10 @@ document.getElementById("btn-play").onclick = togglePlay;
 document.getElementById("btn-prev").onclick = () => goTo(curIdx - 1, true);
 document.getElementById("btn-next").onclick = () => goTo(curIdx + 1, true);
 document.getElementById("btn-reset").onclick = resetAll;
+document.getElementById("btn-simple").onclick = () => {
+  document.body.classList.toggle("hide-simple");
+  document.getElementById("btn-simple").classList.toggle("on", !document.body.classList.contains("hide-simple"));
+};
 document.getElementById("btn-fminus").onclick = () => {
   fontSize = Math.max(13, fontSize - 1);
   document.documentElement.style.setProperty("--fs", fontSize + "px");
@@ -490,7 +565,7 @@ open(out_html_vm, "w", encoding="utf-8").write(HTML_CONTENT)
 dbx.files_upload(HTML_CONTENT.encode("utf-8"), f"{CARPETA_DBX}/{HTML_NAME}", mode=dropbox.files.WriteMode.overwrite)
 print(f"[1/3 DROPBOX OK] {CARPETA_DBX}/{HTML_NAME} ({len(HTML_CONTENT)/1024:.1f} KB)")
 
-# 2) Cablear el botón discreto 'Guía 8 min' en Portada (L1) y Cierre (L10) directo al HTML
+# 2) Asegurar botón 'Guía 8 min' en Portada (L1) y Cierre (L10) apuntando al HTML
 ppt_path_dbx = f"{CARPETA_DBX}/{PPT_NAME}"
 _, r = dbx.files_download(ppt_path_dbx)
 prs = Presentation(io.BytesIO(r.content))
@@ -518,7 +593,7 @@ prs.save(out_ppt_vm)
 dbx.files_upload(open(out_ppt_vm, "rb").read(), ppt_path_dbx, mode=dropbox.files.WriteMode.overwrite)
 print(f"[2/3 PPT OK] Botón 'Guía 8 min' en Portada y Lámina 10 -> {HTML_NAME}")
 
-# 3) Respaldar también en tu repo GitHub
+# 3) Respaldar en GitHub
 for cand in ("~/poster_dgt_2026/repo", "~/DESARROLLO-Y-GESTION-TERRITORIAL-2026"):
     rp = os.path.expanduser(cand)
     if os.path.isdir(os.path.join(rp, ".git")):
@@ -530,7 +605,7 @@ for cand in ("~/poster_dgt_2026/repo", "~/DESARROLLO-Y-GESTION-TERRITORIAL-2026"
         subprocess.run(["git", "-C", rp, "pull", "--rebase", "origin", "main"], check=False)
         subprocess.run(["git", "-C", rp, "add", f"defensa/{HTML_NAME}", f"defensa/{PPT_NAME}", "defensa/generar_guia_html_defensa.py"], check=True)
         if subprocess.run(["git", "-C", rp, "diff", "--cached", "--quiet"]).returncode != 0:
-            subprocess.run(["git", "-C", rp, "commit", "-m", "Defensa Biobio: guia interactiva HTML 8 min con cronometro y enlace directo en PPT"], check=True)
+            subprocess.run(["git", "-C", rp, "commit", "-m", "Defensa Biobio: guia HTML natural y explicativa con saltos entre graficas y conceptos simples"], check=True)
             subprocess.run(["git", "-C", rp, "push", "origin", "main"], check=True)
             print("[3/3 GITHUB OK] Push completado.")
         break
